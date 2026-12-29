@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>জিপ টুল — ZIP তৈরি ও আনজিপ করুন</title>
-<meta name="claude:search" content="একটি ব্রাউজার-ভিত্তিক ZIP ফাইল টুল। ইউজার একাধিক ফাইল টেনে এনে পাসওয়ার্ড-সুরক্ষিত (AES-256) একটি ZIP আর্কাইভ তৈরি করতে পারে, কাস্টম নাম দিতে পারে, এবং একটি .zip ফাইল (পাসওয়ার্ড দেওয়া হোক বা না হোক) আপলোড করে ভেতরের ফাইলগুলো সঠিক নামে আলাদাভাবে ডাউনলোড করতে পারে। গাঢ় থিম, বাংলা ইন্টারফেস, দুটি ট্যাব (জিপ তৈরি / আনজিপ)। কোনো সার্ভার বা আপলোড ছাড়াই সম্পূর্ণ লোকালি কাজ করে, অনেকটা ফাইল কমপ্রেসর বা আর্কাইভ ম্যানেজারের মতো।">
+<meta name="claude:search" content="একটি ব্রাউজার-ভিত্তিক ZIP ফাইল টুল। পাসওয়ার্ড-সুরক্ষিত (AES-256) ZIP তৈরি করা যায়, পুরো ফোল্ডার আপলোড করা যায় (সাবফোল্ডার কাঠামো বজায় থাকে), প্রসেসিংয়ের সময় প্রোগ্রেস বার দেখায়, এবং একটি .zip ফাইল থেকে চেকবক্স দিয়ে নির্দিষ্ট ফাইল বেছে এক্সট্র্যাক্ট করা যায়। বাংলা ও ইংরেজি দুই ভাষায় টগল করা যায়। গাঢ় থিম, দুটি ট্যাব। কোনো সার্ভার বা আপলোড ছাড়াই সম্পূর্ণ লোকালি কাজ করে।">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2213%22>🗜️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,10 +41,15 @@ body{
   min-height:100%; display:flex; justify-content:center;
 }
 .wrap{ width:100%; max-width:560px; padding:30px 18px 60px; }
-header{ text-align:center; margin-bottom:22px; }
+header{ position:relative; text-align:center; margin-bottom:22px; }
 header .mark{ font-size:36px; display:block; margin-bottom:8px; }
 h1{ font-size:21px; font-weight:700; margin:0 0 4px; letter-spacing:.2px; }
 header p{ margin:0; color:var(--muted); font-size:14px; }
+#langBtn{
+  position:absolute; top:0; right:0; border:1px solid var(--border); background:var(--bg2);
+  color:var(--text); font:inherit; font-weight:700; font-size:12.5px; padding:7px 12px;
+  border-radius:20px; cursor:pointer;
+}
 
 .tabs{ display:flex; gap:8px; background:var(--bg2); border:1px solid var(--border); border-radius:13px; padding:5px; margin-bottom:18px; }
 .tab{ flex:1; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:600; font-size:14.5px; padding:10px 8px; border-radius:9px; cursor:pointer; transition:background .15s,color .15s; }
@@ -53,25 +58,31 @@ header p{ margin:0; color:var(--muted); font-size:14px; }
 .card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
 .panel{ display:none; } .panel.active{ display:block; }
 
+.droprow{ display:flex; gap:9px; }
 .drop{
-  border:1.5px dashed var(--border); border-radius:12px; padding:26px 14px;
+  flex:1; border:1.5px dashed var(--border); border-radius:12px; padding:22px 10px;
   text-align:center; cursor:pointer; transition:border-color .15s,background .15s;
 }
 .drop:hover,.drop.drag{ border-color:var(--accent); background:rgba(227,162,60,.07); }
-.drop .ic{ font-size:26px; display:block; margin-bottom:6px; }
-.drop strong{ font-size:14.5px; } .drop span{ display:block; color:var(--muted); font-size:12.5px; margin-top:3px; }
+.drop .ic{ font-size:24px; display:block; margin-bottom:6px; }
+.drop strong{ font-size:13px; display:block; } .drop span{ display:block; color:var(--muted); font-size:11px; margin-top:3px; }
 input[type=file]{ display:none; }
 
-ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; max-height:260px; overflow-y:auto; }
+ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; max-height:280px; overflow-y:auto; }
 ul.files li{
-  display:flex; align-items:center; gap:10px; background:var(--bg2); border:1px solid var(--border);
+  display:flex; align-items:center; gap:9px; background:var(--bg2); border:1px solid var(--border);
   border-radius:10px; padding:9px 11px; font-size:13.5px;
 }
+ul.files li input[type=checkbox]{ width:17px; height:17px; flex-shrink:0; accent-color:var(--accent); }
 ul.files li .ico{ flex-shrink:0; font-size:15px; }
 ul.files li .nm{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 ul.files li .sz{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; flex-shrink:0; }
 ul.files li button.rm{ border:0; background:transparent; color:var(--red); font-size:16px; cursor:pointer; line-height:1; flex-shrink:0; padding:2px 4px; }
 ul.files li a.dl{ border:0; background:transparent; color:var(--teal); font-weight:700; font-size:12.5px; cursor:pointer; flex-shrink:0; text-decoration:none; }
+ul.files li .mini{ width:14px; height:14px; border-radius:50%; border:2px solid var(--border); border-top-color:var(--accent); animation:sp .7s linear infinite; flex-shrink:0; }
+
+.selrow{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:12.5px; color:var(--muted); }
+.selrow button{ border:0; background:transparent; color:var(--accent); font-weight:700; cursor:pointer; font-size:12.5px; }
 
 label.fld{ display:block; margin-top:16px; }
 label.fld span{ display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
@@ -100,6 +111,12 @@ label.fld input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
 .btn.loading .spin{ display:inline-block; }
 @keyframes sp{ to{ transform:rotate(360deg); } }
 
+.prog{ margin-top:12px; display:none; }
+.prog.show{ display:block; }
+.prog .bar{ height:8px; border-radius:999px; background:var(--bg2); border:1px solid var(--border); overflow:hidden; }
+.prog .bar i{ display:block; height:100%; width:0%; background:var(--accent); transition:width .15s; }
+.prog .lbl{ font-size:11.5px; color:var(--muted); margin-top:5px; font-family:'JetBrains Mono',monospace; }
+
 .note{ margin-top:14px; font-size:12px; color:var(--muted); line-height:1.65; }
 .status{ margin-top:12px; font-size:13px; font-weight:600; min-height:18px; }
 .status.ok{ color:var(--teal); } .status.err{ color:var(--red); }
@@ -111,75 +128,147 @@ label.fld input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
 <body>
 <div class="wrap">
   <header>
+    <button id="langBtn">EN</button>
     <span class="mark">🗜️</span>
-    <h1>জিপ টুল</h1>
-    <p>সরাসরি ব্রাউজারে পাসওয়ার্ড-সুরক্ষিত ZIP তৈরি ও আনজিপ করুন</p>
+    <h1 data-i18n="title">জিপ টুল</h1>
+    <p data-i18n="subtitle">সরাসরি ব্রাউজারে পাসওয়ার্ড-সুরক্ষিত ZIP তৈরি ও আনজিপ করুন</p>
   </header>
 
   <div class="tabs">
-    <button class="tab active" data-tab="zip">📤 জিপ তৈরি করুন</button>
-    <button class="tab" data-tab="unzip">📂 আনজিপ করুন</button>
+    <button class="tab active" data-tab="zip"><span data-i18n="tabZip">📤 জিপ তৈরি করুন</span></button>
+    <button class="tab" data-tab="unzip"><span data-i18n="tabUnzip">📂 আনজিপ করুন</span></button>
   </div>
 
   <div class="card">
     <!-- ZIP PANEL -->
     <section class="panel active" id="panel-zip">
-      <div class="drop" id="dropZip">
-        <span class="ic">📁</span>
-        <strong>ফাইল টেনে আনুন বা ক্লিক করুন</strong>
-        <span>একাধিক ফাইল বেছে নেওয়া যাবে</span>
+      <div class="droprow">
+        <div class="drop" id="dropZip">
+          <span class="ic">📁</span>
+          <strong data-i18n="dropFileTitle">ফাইল বেছে নিন</strong>
+          <span data-i18n="dropFileSub">একাধিক সিলেক্ট করা যাবে</span>
+        </div>
+        <div class="drop" id="dropFolder">
+          <span class="ic">🗂️</span>
+          <strong data-i18n="dropFolderTitle">ফোল্ডার বেছে নিন</strong>
+          <span data-i18n="dropFolderSub">সাবফোল্ডার-সহ</span>
+        </div>
       </div>
       <input type="file" id="inputZip" multiple>
+      <input type="file" id="inputFolder" webkitdirectory multiple>
       <ul class="files" id="listZip"></ul>
-      <p class="empty" id="emptyZip">এখনো কোনো ফাইল যোগ করা হয়নি</p>
+      <p class="empty" id="emptyZip" data-i18n="emptyZip">এখনো কোনো ফাইল যোগ করা হয়নি</p>
 
       <label class="fld">
-        <span>জিপ ফাইলের নাম</span>
+        <span data-i18n="zipNameLbl">জিপ ফাইলের নাম</span>
         <input type="text" id="zipName" placeholder="Archive" value="Archive">
       </label>
 
       <label class="fld">
-        <span>পাসওয়ার্ড (ঐচ্ছিক — AES-256 এনক্রিপশন)</span>
+        <span data-i18n="zipPassLbl">পাসওয়ার্ড (ঐচ্ছিক — AES-256 এনক্রিপশন)</span>
         <div class="pwdrow">
-          <input type="password" id="zipPass" placeholder="খালি রাখলে পাসওয়ার্ড ছাড়া তৈরি হবে">
+          <input type="password" id="zipPass" data-i18n-ph="zipPassPh" placeholder="খালি রাখলে পাসওয়ার্ড ছাড়া তৈরি হবে">
           <button type="button" id="toggleZipPass">👁️</button>
         </div>
       </label>
-      <div class="pwhint" id="zipPassHint" style="display:none;">🔒 AES-256 দিয়ে এনক্রিপ্ট হবে</div>
+      <div class="pwhint" id="zipPassHint" style="display:none;" data-i18n="aesHint">🔒 AES-256 দিয়ে এনক্রিপ্ট হবে</div>
 
-      <button class="btn" id="btnMakeZip" disabled><span class="spin"></span><span id="btnMakeZipTxt">✅ জিপ তৈরি করে ডাউনলোড করুন</span></button>
+      <button class="btn" id="btnMakeZip" disabled><span class="spin"></span><span id="btnMakeZipTxt" data-i18n="btnMakeZip">✅ জিপ তৈরি করে ডাউনলোড করুন</span></button>
+      <div class="prog" id="progZip"><div class="bar"><i id="progZipBar"></i></div><div class="lbl" id="progZipLbl"></div></div>
       <div class="status" id="statusZip"></div>
-      <p class="note">ℹ️ পাসওয়ার্ড দিলে ফাইলটি AES-256 দিয়ে এনক্রিপ্ট হবে — 7-Zip, WinRAR বা আধুনিক যেকোনো আনজিপ অ্যাপ দিয়ে খোলা যাবে। পাসওয়ার্ড মনে রাখবেন, এটি ফিরে পাওয়ার কোনো উপায় নেই।</p>
+      <p class="note" data-i18n="noteZip">ℹ️ পাসওয়ার্ড দিলে ফাইলটি AES-256 দিয়ে এনক্রিপ্ট হবে — 7-Zip, WinRAR বা আধুনিক যেকোনো আনজিপ অ্যাপ দিয়ে খোলা যাবে। পাসওয়ার্ড মনে রাখবেন, এটি ফিরে পাওয়ার কোনো উপায় নেই।</p>
     </section>
 
     <!-- UNZIP PANEL -->
     <section class="panel" id="panel-unzip">
       <div class="drop" id="dropUnzip">
         <span class="ic">🗃️</span>
-        <strong>একটি .zip ফাইল বেছে নিন</strong>
-        <span>পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে</span>
+        <strong data-i18n="dropZipTitle">একটি .zip ফাইল বেছে নিন</strong>
+        <span data-i18n="dropZipSub">পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে</span>
       </div>
       <input type="file" id="inputUnzip" accept=".zip">
       <div class="status" id="statusUnzip"></div>
 
-      <div class="lockbox" id="lockBox" style="display:none;">
-        <div class="ttl">🔐 এই জিপে পাসওয়ার্ড দেওয়া আছে</div>
+      <div class="selrow" id="selRow" style="display:none;">
+        <span id="selCount">0</span>
+        <button id="btnSelAll" data-i18n="selAll">সব সিলেক্ট/বাতিল</button>
+      </div>
+      <ul class="files" id="listUnzip"></ul>
+      <p class="empty" id="emptyUnzip" data-i18n="emptyUnzip">এখনো কোনো জিপ ফাইল দেওয়া হয়নি</p>
+
+      <label class="fld" id="unzipPassFld" style="display:none;">
+        <span data-i18n="unzipPassLbl">🔐 এই জিপে পাসওয়ার্ড দেওয়া আছে</span>
         <div class="pwdrow">
-          <input type="password" id="unzipPass" placeholder="পাসওয়ার্ড লিখুন">
+          <input type="password" id="unzipPass" data-i18n-ph="unzipPassPh" placeholder="পাসওয়ার্ড লিখুন">
           <button type="button" id="toggleUnzipPass">👁️</button>
         </div>
-        <button class="btn lockbtn" id="btnUnlock"><span class="spin"></span><span id="btnUnlockTxt">🔓 আনলক করুন</span></button>
-      </div>
+      </label>
 
-      <ul class="files" id="listUnzip"></ul>
-      <p class="empty" id="emptyUnzip">এখনো কোনো জিপ ফাইল দেওয়া হয়নি</p>
-      <button class="btn ghost" id="btnDlAll" style="display:none;">⬇️ সবগুলো একে একে ডাউনলোড করুন</button>
+      <button class="btn" id="btnExtract" style="display:none;"><span class="spin"></span><span id="btnExtractTxt" data-i18n="btnExtract">⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন</span></button>
+      <div class="prog" id="progUnzip"><div class="bar"><i id="progUnzipBar"></i></div><div class="lbl" id="progUnzipLbl"></div></div>
     </section>
   </div>
 </div>
 
 <script>
 zip.configure({ useWebWorkers:false });
+
+// ---------- i18n ----------
+const STR = {
+  bn:{ title:"জিপ টুল", subtitle:"সরাসরি ব্রাউজারে পাসওয়ার্ড-সুরক্ষিত ZIP তৈরি ও আনজিপ করুন",
+    tabZip:"📤 জিপ তৈরি করুন", tabUnzip:"📂 আনজিপ করুন",
+    dropFileTitle:"ফাইল বেছে নিন", dropFileSub:"একাধিক সিলেক্ট করা যাবে",
+    dropFolderTitle:"ফোল্ডার বেছে নিন", dropFolderSub:"সাবফোল্ডার-সহ",
+    emptyZip:"এখনো কোনো ফাইল যোগ করা হয়নি",
+    zipNameLbl:"জিপ ফাইলের নাম", zipPassLbl:"পাসওয়ার্ড (ঐচ্ছিক — AES-256 এনক্রিপশন)",
+    zipPassPh:"খালি রাখলে পাসওয়ার্ড ছাড়া তৈরি হবে", aesHint:"🔒 AES-256 দিয়ে এনক্রিপ্ট হবে",
+    btnMakeZip:"✅ জিপ তৈরি করে ডাউনলোড করুন", btnMaking:"⏳ প্রসেসিং চলছে...",
+    noteZip:"ℹ️ পাসওয়ার্ড দিলে ফাইলটি AES-256 দিয়ে এনক্রিপ্ট হবে — 7-Zip, WinRAR বা আধুনিক যেকোনো আনজিপ অ্যাপ দিয়ে খোলা যাবে। পাসওয়ার্ড মনে রাখবেন, এটি ফিরে পাওয়ার কোনো উপায় নেই।",
+    dropZipTitle:"একটি .zip ফাইল বেছে নিন", dropZipSub:"পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে",
+    emptyUnzip:"এখনো কোনো জিপ ফাইল দেওয়া হয়নি", selAll:"সব সিলেক্ট/বাতিল",
+    unzipPassLbl:"🔐 এই জিপে পাসওয়ার্ড দেওয়া আছে", unzipPassPh:"পাসওয়ার্ড লিখুন",
+    btnExtract:"⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন", btnExtracting:"⏳ এক্সট্র্যাক্ট হচ্ছে...",
+    okZip:"✅ জিপ ফাইল তৈরি হয়ে ডাউনলোড শুরু হয়েছে", okZipEnc:"✅ এনক্রিপ্টেড জিপ তৈরি হয়ে ডাউনলোড শুরু হয়েছে",
+    errGeneric:"❌ সমস্যা হয়েছে: ", scanning:"⏳ জিপ ফাইল পড়া হচ্ছে...",
+    noFiles:"জিপের ভেতর কোনো ফাইল পাওয়া যায়নি", badZip:"❌ এটি সঠিক/পড়ার-যোগ্য জিপ ফাইল নয়: ",
+    foundN:n=>`✅ মোট ${n} টি ফাইল পাওয়া গেছে`, selectedN:(a,b)=>`${a} / ${b} টি সিলেক্ট করা হয়েছে`,
+    wrongPass:"❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।", extractedN:n=>`✅ ${n} টি ফাইল এক্সট্র্যাক্ট হয়েছে`,
+    removeTt:"সরান", dlTxt:"ডাউনলোড", pickAtLeastOne:"⚠️ অন্তত একটা ফাইল সিলেক্ট করুন" },
+  en:{ title:"ZIP Tool", subtitle:"Create password-protected ZIPs and extract them, right in your browser",
+    tabZip:"📤 Create ZIP", tabUnzip:"📂 Extract ZIP",
+    dropFileTitle:"Choose files", dropFileSub:"Multiple files allowed",
+    dropFolderTitle:"Choose a folder", dropFolderSub:"Keeps subfolders",
+    emptyZip:"No files added yet",
+    zipNameLbl:"ZIP file name", zipPassLbl:"Password (optional — AES-256 encryption)",
+    zipPassPh:"Leave blank for no password", aesHint:"🔒 Will be encrypted with AES-256",
+    btnMakeZip:"✅ Create ZIP & Download", btnMaking:"⏳ Processing...",
+    noteZip:"ℹ️ If you set a password, the file is encrypted with AES-256 — openable with 7-Zip, WinRAR or any modern unzip app. Remember your password, there's no way to recover it.",
+    dropZipTitle:"Choose a .zip file", dropZipSub:"Password-protected ZIPs supported",
+    emptyUnzip:"No ZIP file given yet", selAll:"Select / deselect all",
+    unzipPassLbl:"🔐 This ZIP is password-protected", unzipPassPh:"Enter password",
+    btnExtract:"⬇️ Extract selected files", btnExtracting:"⏳ Extracting...",
+    okZip:"✅ ZIP created, download started", okZipEnc:"✅ Encrypted ZIP created, download started",
+    errGeneric:"❌ Something went wrong: ", scanning:"⏳ Reading ZIP file...",
+    noFiles:"No files found inside the ZIP", badZip:"❌ Not a valid/readable ZIP file: ",
+    foundN:n=>`✅ Found ${n} file(s)`, selectedN:(a,b)=>`${a} / ${b} selected`,
+    wrongPass:"❌ Wrong password! Try again.", extractedN:n=>`✅ Extracted ${n} file(s)`,
+    removeTt:"Remove", dlTxt:"Download", pickAtLeastOne:"⚠️ Select at least one file" }
+};
+let lang='bn';
+try{ lang = localStorage.getItem('ziptool-lang') || 'bn'; }catch(e){}
+function t(k){ return STR[lang][k]; }
+function applyStatic(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.dataset.i18n; if(typeof STR[lang][k]==='string') el.textContent=STR[lang][k]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ const k=el.dataset.i18nPh; el.placeholder=STR[lang][k]; });
+  document.documentElement.lang = lang;
+  document.getElementById('langBtn').textContent = lang==='bn'?'EN':'বাং';
+}
+document.getElementById('langBtn').addEventListener('click',()=>{
+  lang = lang==='bn'?'en':'bn';
+  try{ localStorage.setItem('ziptool-lang', lang); }catch(e){}
+  applyStatic(); renderZipList(); renderUnzipList();
+});
+applyStatic();
 
 // ---------- theme ----------
 try{
@@ -189,12 +278,12 @@ try{
 }catch(e){}
 
 // ---------- tabs ----------
-document.querySelectorAll('.tab').forEach(t=>{
-  t.addEventListener('click',()=>{
+document.querySelectorAll('.tab').forEach(b=>{
+  b.addEventListener('click',()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-    t.classList.add('active');
-    document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+    b.classList.add('active');
+    document.getElementById('panel-'+b.dataset.tab).classList.add('active');
   });
 });
 
@@ -214,10 +303,10 @@ function fileIcon(name){
   if(['doc','docx','txt','md'].includes(ext)) return '📄';
   return '📦';
 }
-function setLoading(btn,txtEl,loading,txt){
+function setLoading(btn,txtEl,loading,key){
   btn.classList.toggle('loading',loading);
   btn.disabled=loading;
-  txtEl.textContent=txt;
+  txtEl.textContent=t(key);
 }
 function togglePass(input,btn){
   btn.addEventListener('click',()=>{
@@ -235,28 +324,34 @@ document.getElementById('zipPass').addEventListener('input',e=>{
 // ---------- ZIP CREATE ----------
 let zipFiles = [];
 const dropZip=document.getElementById('dropZip'), inputZip=document.getElementById('inputZip');
+const dropFolder=document.getElementById('dropFolder'), inputFolder=document.getElementById('inputFolder');
 const listZip=document.getElementById('listZip'), emptyZip=document.getElementById('emptyZip');
 const btnMakeZip=document.getElementById('btnMakeZip'), statusZip=document.getElementById('statusZip');
 const btnMakeZipTxt=document.getElementById('btnMakeZipTxt');
+const progZip=document.getElementById('progZip'), progZipBar=document.getElementById('progZipBar'), progZipLbl=document.getElementById('progZipLbl');
 
 dropZip.addEventListener('click',()=>inputZip.click());
+dropFolder.addEventListener('click',()=>inputFolder.click());
 ['dragover','dragenter'].forEach(ev=>dropZip.addEventListener(ev,e=>{e.preventDefault();dropZip.classList.add('drag');}));
 ['dragleave','drop'].forEach(ev=>dropZip.addEventListener(ev,e=>{e.preventDefault();dropZip.classList.remove('drag');}));
 dropZip.addEventListener('drop',e=>addZipFiles(e.dataTransfer.files));
 inputZip.addEventListener('change',()=>addZipFiles(inputZip.files));
+inputFolder.addEventListener('change',()=>addZipFiles(inputFolder.files));
 
 function addZipFiles(fileList){
   for(const f of fileList) zipFiles.push(f);
   renderZipList();
 }
+function entryPath(f){ return f.webkitRelativePath && f.webkitRelativePath.length? f.webkitRelativePath : f.name; }
 function renderZipList(){
   listZip.innerHTML='';
   emptyZip.style.display = zipFiles.length? 'none':'block';
   btnMakeZip.disabled = zipFiles.length===0;
   zipFiles.forEach((f,i)=>{
+    const nm = entryPath(f);
     const li=document.createElement('li');
-    li.innerHTML = `<span class="ico">${fileIcon(f.name)}</span><span class="nm">${f.name}</span><span class="sz">${fmtSize(f.size)}</span>`;
-    const rm=document.createElement('button'); rm.className='rm'; rm.textContent='✕'; rm.title='সরান';
+    li.innerHTML = `<span class="ico">${fileIcon(f.name)}</span><span class="nm">${nm}</span><span class="sz">${fmtSize(f.size)}</span>`;
+    const rm=document.createElement('button'); rm.className='rm'; rm.textContent='✕'; rm.title=t('removeTt');
     rm.addEventListener('click',()=>{zipFiles.splice(i,1);renderZipList();});
     li.appendChild(rm);
     listZip.appendChild(li);
@@ -266,14 +361,23 @@ function renderZipList(){
 btnMakeZip.addEventListener('click', async ()=>{
   if(!zipFiles.length) return;
   statusZip.textContent=''; statusZip.className='status';
-  setLoading(btnMakeZip,btnMakeZipTxt,true,'⏳ প্রসেসিং চলছে...');
+  setLoading(btnMakeZip,btnMakeZipTxt,true,'btnMaking');
+  progZip.classList.add('show'); progZipBar.style.width='0%'; progZipLbl.textContent='0%';
   try{
     const pass = document.getElementById('zipPass').value;
     const opts = pass? { password:pass, encryptionStrength:3 } : {};
     const blobWriter = new zip.BlobWriter('application/zip');
     const writer = new zip.ZipWriter(blobWriter, opts);
-    for(const f of zipFiles){
-      await writer.add(f.name, new zip.BlobReader(f));
+    const total = zipFiles.length;
+    for(let i=0;i<total;i++){
+      const f=zipFiles[i];
+      await writer.add(entryPath(f), new zip.BlobReader(f), {
+        onprogress: (done,all)=>{
+          const overall = ((i + (all? done/all:0)) / total) * 100;
+          progZipBar.style.width = overall.toFixed(0)+'%';
+          progZipLbl.textContent = `${i+1}/${total} — ${overall.toFixed(0)}%`;
+        }
+      });
     }
     await writer.close();
     const blob = await blobWriter.getData();
@@ -282,20 +386,25 @@ btnMakeZip.addEventListener('click', async ()=>{
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a'); a.href=url; a.download=name; a.click();
     setTimeout(()=>URL.revokeObjectURL(url), 4000);
-    statusZip.textContent = pass? '✅ এনক্রিপ্টেড জিপ তৈরি হয়ে ডাউনলোড শুরু হয়েছে':'✅ জিপ ফাইল তৈরি হয়ে ডাউনলোড শুরু হয়েছে';
+    progZipBar.style.width='100%'; progZipLbl.textContent='100%';
+    statusZip.textContent = pass? t('okZipEnc') : t('okZip');
     statusZip.className='status ok';
   }catch(e){
-    statusZip.textContent='❌ সমস্যা হয়েছে: '+e.message; statusZip.className='status err';
+    statusZip.textContent=t('errGeneric')+e.message; statusZip.className='status err';
   }
-  setLoading(btnMakeZip,btnMakeZipTxt,false,'✅ জিপ তৈরি করে ডাউনলোড করুন');
+  setLoading(btnMakeZip,btnMakeZipTxt,false,'btnMakeZip');
+  setTimeout(()=>progZip.classList.remove('show'), 1500);
 });
 
 // ---------- UNZIP ----------
 const dropUnzip=document.getElementById('dropUnzip'), inputUnzip=document.getElementById('inputUnzip');
 const listUnzip=document.getElementById('listUnzip'), emptyUnzip=document.getElementById('emptyUnzip');
-const statusUnzip=document.getElementById('statusUnzip'), btnDlAll=document.getElementById('btnDlAll');
-const lockBox=document.getElementById('lockBox'), btnUnlock=document.getElementById('btnUnlock'), btnUnlockTxt=document.getElementById('btnUnlockTxt');
-let currentReader=null, currentEntries=[], extracted=[];
+const statusUnzip=document.getElementById('statusUnzip');
+const selRow=document.getElementById('selRow'), selCount=document.getElementById('selCount'), btnSelAll=document.getElementById('btnSelAll');
+const unzipPassFld=document.getElementById('unzipPassFld');
+const btnExtract=document.getElementById('btnExtract'), btnExtractTxt=document.getElementById('btnExtractTxt');
+const progUnzip=document.getElementById('progUnzip'), progUnzipBar=document.getElementById('progUnzipBar'), progUnzipLbl=document.getElementById('progUnzipLbl');
+let currentEntries = [];
 
 dropUnzip.addEventListener('click',()=>inputUnzip.click());
 ['dragover','dragenter'].forEach(ev=>dropUnzip.addEventListener(ev,e=>{e.preventDefault();dropUnzip.classList.add('drag');}));
@@ -304,68 +413,81 @@ dropUnzip.addEventListener('drop',e=>{ if(e.dataTransfer.files[0]) handleZipFile
 inputUnzip.addEventListener('change',()=>{ if(inputUnzip.files[0]) handleZipFile(inputUnzip.files[0]); });
 
 async function handleZipFile(file){
-  statusUnzip.textContent='⏳ জিপ ফাইল পড়া হচ্ছে...'; statusUnzip.className='status';
-  listUnzip.innerHTML=''; extracted=[]; btnDlAll.style.display='none'; lockBox.style.display='none';
+  statusUnzip.textContent=t('scanning'); statusUnzip.className='status';
+  listUnzip.innerHTML=''; selRow.style.display='none'; unzipPassFld.style.display='none'; btnExtract.style.display='none';
   try{
-    currentReader = new zip.ZipReader(new zip.BlobReader(file));
-    currentEntries = (await currentReader.getEntries()).filter(e=>!e.directory);
-    if(!currentEntries.length) throw new Error('জিপের ভেতর কোনো ফাইল পাওয়া যায়নি');
-    const hasPassword = currentEntries.some(e=>e.encrypted);
-    if(hasPassword){
-      statusUnzip.textContent = `🔐 মোট ${currentEntries.length} টি ফাইল আছে, কিন্তু পাসওয়ার্ড দেওয়া`;
-      statusUnzip.className='status';
-      lockBox.style.display='block';
-      emptyUnzip.style.display='block';
-    } else {
-      await extractAll(undefined);
-    }
+    const reader = new zip.ZipReader(new zip.BlobReader(file));
+    currentEntries = (await reader.getEntries()).filter(e=>!e.directory).map(e=>({entry:e, selected:true, done:false}));
+    if(!currentEntries.length) throw new Error(t('noFiles'));
+    unzipPassFld.style.display = currentEntries.some(x=>x.entry.encrypted)? 'block':'none';
+    renderUnzipList();
+    selRow.style.display='flex';
+    btnExtract.style.display='flex';
+    statusUnzip.textContent=t('foundN')(currentEntries.length); statusUnzip.className='status ok';
+    updateSelCount();
   }catch(e){
-    statusUnzip.textContent='❌ এটি সঠিক/পড়ার-যোগ্য জিপ ফাইল নয়: '+e.message;
-    statusUnzip.className='status err';
+    statusUnzip.textContent=t('badZip')+e.message; statusUnzip.className='status err';
     emptyUnzip.style.display='block';
   }
 }
-
-btnUnlock.addEventListener('click', async ()=>{
-  const pass = document.getElementById('unzipPass').value;
-  if(!pass) return;
-  setLoading(btnUnlock,btnUnlockTxt,true,'⏳ চেক করা হচ্ছে...');
-  const ok = await extractAll(pass);
-  setLoading(btnUnlock,btnUnlockTxt,false,'🔓 আনলক করুন');
-  if(ok) lockBox.style.display='none';
-});
-
-async function extractAll(pass){
-  listUnzip.innerHTML=''; extracted=[];
-  emptyUnzip.style.display='none';
-  try{
-    for(const entry of currentEntries){
-      const blob = await entry.getData(new zip.BlobWriter('application/octet-stream'), entry.encrypted? {password:pass}:{});
-      const url = URL.createObjectURL(blob);
-      extracted.push({name:entry.filename, url});
-      const li=document.createElement('li');
-      li.innerHTML = `<span class="ico">${fileIcon(entry.filename)}</span><span class="nm">${entry.filename}</span><span class="sz">${fmtSize(blob.size)}</span>`;
-      const a=document.createElement('a'); a.className='dl'; a.href=url; a.download=entry.filename.split('/').pop(); a.textContent='ডাউনলোড';
-      li.appendChild(a);
-      listUnzip.appendChild(li);
-    }
-    statusUnzip.textContent=`✅ মোট ${currentEntries.length} টি ফাইল পাওয়া গেছে`; statusUnzip.className='status ok';
-    btnDlAll.style.display='block';
-    return true;
-  }catch(e){
-    listUnzip.innerHTML=''; emptyUnzip.style.display='block';
-    const wrongPass = /password/i.test(e.message) || e.message===(zip.ERR_INVALID_PASSWORD||'');
-    statusUnzip.textContent = wrongPass? '❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।' : ('❌ সমস্যা হয়েছে: '+e.message);
-    statusUnzip.className='status err';
-    return false;
-  }
+function updateSelCount(){
+  const sel=currentEntries.filter(x=>x.selected).length;
+  selCount.textContent = t('selectedN')(sel, currentEntries.length);
 }
-btnDlAll.addEventListener('click', async ()=>{
-  for(const f of extracted){
-    const a=document.createElement('a'); a.href=f.url; a.download=f.name.split('/').pop();
-    document.body.appendChild(a); a.click(); a.remove();
-    await new Promise(r=>setTimeout(r,250));
+btnSelAll.addEventListener('click',()=>{
+  const allSel = currentEntries.every(x=>x.selected);
+  currentEntries.forEach(x=>x.selected=!allSel);
+  renderUnzipList();
+});
+function renderUnzipList(){
+  listUnzip.innerHTML='';
+  emptyUnzip.style.display = currentEntries.length? 'none':'block';
+  currentEntries.forEach((row,i)=>{
+    const li=document.createElement('li');
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=row.selected;
+    cb.addEventListener('change',()=>{row.selected=cb.checked; updateSelCount();});
+    li.appendChild(cb);
+    const ico=document.createElement('span'); ico.className='ico'; ico.textContent=fileIcon(row.entry.filename); li.appendChild(ico);
+    const nm=document.createElement('span'); nm.className='nm'; nm.textContent=row.entry.filename; li.appendChild(nm);
+    const sz=document.createElement('span'); sz.className='sz'; sz.textContent=fmtSize(row.entry.uncompressedSize||0); li.appendChild(sz);
+    if(row.done && row.url){
+      const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.entry.filename.split('/').pop(); a.textContent=t('dlTxt');
+      li.appendChild(a);
+    }
+    listUnzip.appendChild(li);
+  });
+  if(currentEntries.length) updateSelCount();
+}
+
+btnExtract.addEventListener('click', async ()=>{
+  const toDo = currentEntries.filter(x=>x.selected);
+  if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
+  const pass = document.getElementById('unzipPass').value;
+  setLoading(btnExtract,btnExtractTxt,true,'btnExtracting');
+  progUnzip.classList.add('show'); progUnzipBar.style.width='0%'; progUnzipLbl.textContent='0%';
+  let okCount=0, wrongPass=false;
+  for(let i=0;i<toDo.length;i++){
+    const row=toDo[i];
+    try{
+      const blob = await row.entry.getData(new zip.BlobWriter('application/octet-stream'),
+        Object.assign(row.entry.encrypted? {password:pass}:{}, { onprogress:(done,all)=>{
+          const overall = ((i + (all? done/all:0)) / toDo.length) * 100;
+          progUnzipBar.style.width=overall.toFixed(0)+'%';
+          progUnzipLbl.textContent=`${i+1}/${toDo.length} — ${overall.toFixed(0)}%`;
+        }}));
+      row.url = URL.createObjectURL(blob); row.done=true; okCount++;
+    }catch(e){
+      if(row.entry.encrypted){ wrongPass=true; break; }
+    }
   }
+  renderUnzipList();
+  setLoading(btnExtract,btnExtractTxt,false,'btnExtract');
+  if(wrongPass){
+    statusUnzip.textContent=t('wrongPass'); statusUnzip.className='status err';
+  } else {
+    statusUnzip.textContent=t('extractedN')(okCount); statusUnzip.className='status ok';
+  }
+  setTimeout(()=>progUnzip.classList.remove('show'), 1500);
 });
 </script>
 </body>
