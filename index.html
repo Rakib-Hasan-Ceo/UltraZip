@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>জিপ টুল — ZIP তৈরি ও আনজিপ করুন</title>
+<meta name="claude:search" content="একটি ব্রাউজার-ভিত্তিক ZIP ফাইল টুল। ইউজার একাধিক ফাইল টেনে এনে একটি ZIP আর্কাইভ তৈরি করতে পারে, কাস্টম নাম দিতে পারে, এবং একটি .zip ফাইল আপলোড করে ভেতরের ফাইলগুলো আলাদাভাবে ডাউনলোড করতে পারে। গাঢ় থিম, বাংলা ইন্টারফেস, দুটি ট্যাব (জিপ তৈরি / আনজিপ)। কোনো সার্ভার বা আপলোড ছাড়াই সম্পূর্ণ লোকালি কাজ করে, অনেকটা ফাইল কমপ্রেসর বা আর্কাইভ ম্যানেজারের মতো।">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2213%22>🗜️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#15171c; --bg2:#1c1f26; --card:#1f222a; --border:#2b2f38;
+  --text:#e9ebef; --muted:#9aa1ad; --accent:#e3a23c; --accent-ink:#1a1206;
+  --teal:#3fc1ac; --red:#e36868;
+  --radius:14px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f6f4ef; --bg2:#ffffff; --card:#ffffff; --border:#e4e0d6;
+    --text:#211d16; --muted:#6b6457; --accent:#b5742a; --accent-ink:#fff8ec;
+    --teal:#117a66; --red:#b23c3c;
+    color-scheme: light;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171c; --bg2:#1c1f26; --card:#1f222a; --border:#2b2f38;
+  --text:#e9ebef; --muted:#9aa1ad; --accent:#e3a23c; --accent-ink:#1a1206;
+  --teal:#3fc1ac; --red:#e36868; color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  min-height:100%;
+  display:flex; justify-content:center;
+}
+.wrap{ width:100%; max-width:560px; padding:28px 18px 60px; }
+header{ text-align:center; margin-bottom:22px; }
+header .mark{ font-size:34px; display:block; margin-bottom:8px; }
+h1{ font-size:21px; font-weight:700; margin:0 0 4px; letter-spacing:.2px; }
+header p{ margin:0; color:var(--muted); font-size:14px; }
+
+.tabs{ display:flex; gap:8px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:5px; margin-bottom:18px; }
+.tab{ flex:1; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:600; font-size:14.5px; padding:10px 8px; border-radius:9px; cursor:pointer; transition:background .15s,color .15s; }
+.tab.active{ background:var(--accent); color:var(--accent-ink); }
+
+.card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; }
+.panel{ display:none; } .panel.active{ display:block; }
+
+.drop{
+  border:1.5px dashed var(--border); border-radius:12px; padding:26px 14px;
+  text-align:center; cursor:pointer; transition:border-color .15s,background .15s;
+}
+.drop:hover,.drop.drag{ border-color:var(--accent); background:rgba(227,162,60,.07); }
+.drop .ic{ font-size:26px; display:block; margin-bottom:6px; }
+.drop strong{ font-size:14.5px; } .drop span{ display:block; color:var(--muted); font-size:12.5px; margin-top:3px; }
+input[type=file]{ display:none; }
+
+ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; }
+ul.files li{
+  display:flex; align-items:center; gap:10px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:10px; padding:9px 11px; font-size:13.5px;
+}
+ul.files li .nm{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ul.files li .sz{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; flex-shrink:0; }
+ul.files li button{ border:0; background:transparent; color:var(--red); font-size:16px; cursor:pointer; line-height:1; flex-shrink:0; padding:2px 4px; }
+ul.files li a.dl{ border:0; background:transparent; color:var(--teal); font-weight:600; font-size:12.5px; cursor:pointer; flex-shrink:0; text-decoration:none; }
+
+label.fld{ display:block; margin-top:16px; }
+label.fld span{ display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
+label.fld input{
+  width:100%; background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  padding:11px 12px; color:var(--text); font:inherit; font-size:14.5px;
+}
+label.fld input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+
+.btn{
+  margin-top:18px; width:100%; border:0; border-radius:10px; padding:13px; font:inherit;
+  font-weight:700; font-size:15px; cursor:pointer; background:var(--accent); color:var(--accent-ink);
+}
+.btn:disabled{ opacity:.45; cursor:not-allowed; }
+.btn.ghost{ background:transparent; border:1px solid var(--border); color:var(--text); margin-top:10px; }
+
+.note{ margin-top:14px; font-size:12px; color:var(--muted); line-height:1.6; }
+.status{ margin-top:12px; font-size:13px; font-weight:600; min-height:18px; }
+.status.ok{ color:var(--teal); } .status.err{ color:var(--red); }
+.empty{ text-align:center; color:var(--muted); font-size:13px; padding:18px 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="mark">🗜️</span>
+    <h1>জিপ টুল</h1>
+    <p>সরাসরি ব্রাউজারে ZIP তৈরি ও আনজিপ করুন — কোনো আপলোড ছাড়াই</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="zip">📤 জিপ তৈরি করুন</button>
+    <button class="tab" data-tab="unzip">📂 আনজিপ করুন</button>
+  </div>
+
+  <div class="card">
+    <!-- ZIP PANEL -->
+    <section class="panel active" id="panel-zip">
+      <div class="drop" id="dropZip">
+        <span class="ic">📁</span>
+        <strong>ফাইল টেনে আনুন বা ক্লিক করুন</strong>
+        <span>একাধিক ফাইল বেছে নেওয়া যাবে</span>
+      </div>
+      <input type="file" id="inputZip" multiple>
+      <ul class="files" id="listZip"></ul>
+      <p class="empty" id="emptyZip">এখনো কোনো ফাইল যোগ করা হয়নি</p>
+
+      <label class="fld">
+        <span>জিপ ফাইলের নাম</span>
+        <input type="text" id="zipName" placeholder="Archive" value="Archive">
+      </label>
+
+      <button class="btn" id="btnMakeZip" disabled>✅ জিপ তৈরি করে ডাউনলোড করুন</button>
+      <div class="status" id="statusZip"></div>
+      <p class="note">ℹ️ ব্রাউজারের সীমাবদ্ধতার কারণে এই টুলে পাসওয়ার্ড-প্রোটেক্টেড (এনক্রিপ্টেড) জিপ তৈরি করা যায় না — শুধু সাধারণ ZIP তৈরি হবে।</p>
+    </section>
+
+    <!-- UNZIP PANEL -->
+    <section class="panel" id="panel-unzip">
+      <div class="drop" id="dropUnzip">
+        <span class="ic">🗃️</span>
+        <strong>একটি .zip ফাইল বেছে নিন</strong>
+        <span>ভেতরের ফাইলগুলো এখানেই দেখা যাবে</span>
+      </div>
+      <input type="file" id="inputUnzip" accept=".zip">
+      <div class="status" id="statusUnzip"></div>
+      <ul class="files" id="listUnzip"></ul>
+      <p class="empty" id="emptyUnzip">এখনো কোনো জিপ ফাইল দেওয়া হয়নি</p>
+      <button class="btn ghost" id="btnDlAll" style="display:none;">⬇️ সবগুলো একে একে ডাউনলোড করুন</button>
+    </section>
+  </div>
+</div>
+
+<script>
+// ---------- theme ----------
+try{
+  const m=window.matchMedia('(prefers-color-scheme: dark)');
+  document.documentElement.setAttribute('data-theme', m.matches?'dark':'light');
+  m.addEventListener('change',e=>document.documentElement.setAttribute('data-theme', e.matches?'dark':'light'));
+}catch(e){}
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+function fmtSize(b){
+  if(b<1024) return b+' B';
+  if(b<1024*1024) return (b/1024).toFixed(1)+' KB';
+  return (b/1024/1024).toFixed(1)+' MB';
+}
+
+// ---------- ZIP CREATE ----------
+let zipFiles = [];
+const dropZip=document.getElementById('dropZip'), inputZip=document.getElementById('inputZip');
+const listZip=document.getElementById('listZip'), emptyZip=document.getElementById('emptyZip');
+const btnMakeZip=document.getElementById('btnMakeZip'), statusZip=document.getElementById('statusZip');
+
+dropZip.addEventListener('click',()=>inputZip.click());
+['dragover','dragenter'].forEach(ev=>dropZip.addEventListener(ev,e=>{e.preventDefault();dropZip.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dropZip.addEventListener(ev,e=>{e.preventDefault();dropZip.classList.remove('drag');}));
+dropZip.addEventListener('drop',e=>addZipFiles(e.dataTransfer.files));
+inputZip.addEventListener('change',()=>addZipFiles(inputZip.files));
+
+function addZipFiles(fileList){
+  for(const f of fileList) zipFiles.push(f);
+  renderZipList();
+}
+function renderZipList(){
+  listZip.innerHTML='';
+  emptyZip.style.display = zipFiles.length? 'none':'block';
+  btnMakeZip.disabled = zipFiles.length===0;
+  zipFiles.forEach((f,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML = `<span class="nm">${f.name}</span><span class="sz">${fmtSize(f.size)}</span>`;
+    const rm=document.createElement('button'); rm.textContent='✕'; rm.title='সরান';
+    rm.addEventListener('click',()=>{zipFiles.splice(i,1);renderZipList();});
+    li.appendChild(rm);
+    listZip.appendChild(li);
+  });
+}
+btnMakeZip.addEventListener('click', async ()=>{
+  if(!zipFiles.length) return;
+  statusZip.textContent='⏳ প্রসেসিং চলছে...'; statusZip.className='status';
+  btnMakeZip.disabled=true;
+  try{
+    const zip=new JSZip();
+    for(const f of zipFiles) zip.file(f.name, f);
+    const blob = await zip.generateAsync({type:'blob', compression:'DEFLATE', compressionOptions:{level:6}});
+    let name=(document.getElementById('zipName').value||'Archive').trim();
+    if(!name.toLowerCase().endsWith('.zip')) name+='.zip';
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    statusZip.textContent='✅ জিপ ফাইল তৈরি হয়ে ডাউনলোড শুরু হয়েছে'; statusZip.className='status ok';
+  }catch(e){
+    statusZip.textContent='❌ সমস্যা হয়েছে: '+e.message; statusZip.className='status err';
+  }
+  btnMakeZip.disabled=false;
+});
+
+// ---------- UNZIP ----------
+const dropUnzip=document.getElementById('dropUnzip'), inputUnzip=document.getElementById('inputUnzip');
+const listUnzip=document.getElementById('listUnzip'), emptyUnzip=document.getElementById('emptyUnzip');
+const statusUnzip=document.getElementById('statusUnzip'), btnDlAll=document.getElementById('btnDlAll');
+let extracted=[];
+
+dropUnzip.addEventListener('click',()=>inputUnzip.click());
+['dragover','dragenter'].forEach(ev=>dropUnzip.addEventListener(ev,e=>{e.preventDefault();dropUnzip.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dropUnzip.addEventListener(ev,e=>{e.preventDefault();dropUnzip.classList.remove('drag');}));
+dropUnzip.addEventListener('drop',e=>{ if(e.dataTransfer.files[0]) handleZipFile(e.dataTransfer.files[0]); });
+inputUnzip.addEventListener('change',()=>{ if(inputUnzip.files[0]) handleZipFile(inputUnzip.files[0]); });
+
+async function handleZipFile(file){
+  statusUnzip.textContent='⏳ জিপ ফাইল পড়া হচ্ছে...'; statusUnzip.className='status';
+  listUnzip.innerHTML=''; extracted=[]; btnDlAll.style.display='none';
+  try{
+    const zip = await JSZip.loadAsync(file);
+    const entries = Object.values(zip.files).filter(f=>!f.dir);
+    if(!entries.length){ throw new Error('জিপের ভেতর কোনো ফাইল পাওয়া যায়নি'); }
+    emptyUnzip.style.display='none';
+    for(const entry of entries){
+      const blob = await entry.async('blob');
+      const url = URL.createObjectURL(blob);
+      extracted.push({name:entry.name, url});
+      const li=document.createElement('li');
+      li.innerHTML = `<span class="nm">${entry.name}</span><span class="sz">${fmtSize(blob.size)}</span>`;
+      const a=document.createElement('a'); a.className='dl'; a.href=url; a.download=entry.name.split('/').pop(); a.textContent='ডাউনলোড';
+      li.appendChild(a);
+      listUnzip.appendChild(li);
+    }
+    statusUnzip.textContent=`✅ মোট ${entries.length} টি ফাইল পাওয়া গেছে`; statusUnzip.className='status ok';
+    btnDlAll.style.display='block';
+  }catch(e){
+    statusUnzip.textContent='❌ এটি সঠিক/পড়ার-যোগ্য জিপ ফাইল নয় (পাসওয়ার্ড-প্রোটেক্টেড হতে পারে): '+e.message;
+    statusUnzip.className='status err';
+    emptyUnzip.style.display='block';
+  }
+}
+btnDlAll.addEventListener('click', async ()=>{
+  for(const f of extracted){
+    const a=document.createElement('a'); a.href=f.url; a.download=f.name.split('/').pop();
+    document.body.appendChild(a); a.click(); a.remove();
+    await new Promise(r=>setTimeout(r,250));
+  }
+});
+</script>
+</body>
+</html>
