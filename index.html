@@ -49,7 +49,7 @@ body{
 
 .wrap{ width:100%; max-width:580px; padding:30px 18px 60px; position:relative; }
 header{ position:relative; text-align:center; margin-bottom:24px; }
-header .mark{ font-size:40px; display:block; margin-bottom:8px; animation:bob 3.2s ease-in-out infinite; }
+header .mark{ font-size:40px; display:block; margin-bottom:8px; animation:bob 3.2s ease-in-out infinite; pointer-events:none; }
 @keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-8px) rotate(3deg); } }
 h1{
   font-size:23px; font-weight:800; margin:0 0 5px; letter-spacing:.2px;
@@ -61,18 +61,20 @@ h1{
 header p{ margin:0; color:var(--muted); font-size:14px; }
 
 .langSwitch{
-  position:absolute; top:0; right:0; display:flex; background:var(--card); backdrop-filter:blur(10px);
+  position:absolute; top:0; right:0; z-index:10; display:flex; background:var(--card); backdrop-filter:blur(10px);
   border:1px solid var(--card-brd); border-radius:999px; padding:3px; width:104px; height:32px;
+  touch-action:manipulation;
 }
 .langThumb{
   position:absolute; top:3px; left:3px; width:calc(50% - 3px); height:calc(100% - 6px);
   border-radius:999px; background:linear-gradient(135deg,var(--gold),var(--emerald));
-  transition:transform .28s cubic-bezier(.4,0,.2,1); z-index:1;
+  transition:transform .28s cubic-bezier(.4,0,.2,1); z-index:1; pointer-events:none;
 }
 .langThumb.right{ transform:translateX(100%); }
 .langOpt{
   position:relative; z-index:2; flex:1; border:0; background:transparent; font:inherit;
   font-weight:700; font-size:12px; cursor:pointer; color:var(--muted); border-radius:999px;
+  padding:0; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
 .langOpt.active{ color:var(--ink); }
 
@@ -244,8 +246,8 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 <div id="mainView" class="wrap">
   <header>
     <div class="langSwitch" id="langSwitch">
-      <button class="langOpt" data-lang="bn">বাং</button>
-      <button class="langOpt" data-lang="en">EN</button>
+      <button type="button" class="langOpt" data-lang="bn">বাং</button>
+      <button type="button" class="langOpt" data-lang="en">EN</button>
       <span class="langThumb" id="langThumb"></span>
     </div>
     <span class="mark">🗜️</span>
@@ -337,6 +339,12 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 
       <button class="btn" id="btnExtract" style="display:none;"><span class="spin"></span><span id="btnExtractTxt" data-i18n="btnExtract">⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন</span></button>
       <button class="btn blue" id="btnDlAuto" style="display:none;"><span class="spin"></span><span id="btnDlAutoTxt" data-i18n="btnDlAuto">⬇️⬇️ সবগুলো একে একে অটো-ডাউনলোড করুন</span></button>
+
+      <label class="fld" id="unzipNameFld" style="display:none;">
+        <span data-i18n="unzipZipNameLbl">ডাউনলোড ZIP ফাইলের নাম</span>
+        <input type="text" id="unzipZipName" data-i18n-ph="unzipZipNamePh" placeholder="যেমন: Extracted">
+      </label>
+
       <button class="btn blue" id="btnExtractZip" style="display:none;"><span class="spin"></span><span id="btnExtractZipTxt" data-i18n="btnExtractZip">🗂️ ফোল্ডার-কাঠামো সহ ZIP ডাউনলোড করুন</span></button>
       <div class="prog" id="progUnzip"><div class="bar"><i id="progUnzipBar"></i></div><div class="lbl" id="progUnzipLbl"></div></div>
     </section>
@@ -376,6 +384,7 @@ const STR = {
     btnExtract:"⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন", btnExtracting:"⏳ এক্সট্র্যাক্ট হচ্ছে...",
     btnDlAuto:"⬇️⬇️ সবগুলো একে একে অটো-ডাউনলোড করুন", btnDlAutoing:"⏳ ডাউনলোড হচ্ছে...",
     autoDlDone:n=>`✅ ${n} টি ফাইল একে একে ডাউনলোড শুরু হয়েছে — ফোনের ডাউনলোড ফোল্ডারে দেখুন`,
+    unzipZipNameLbl:"ডাউনলোড ZIP ফাইলের নাম", unzipZipNamePh:"যেমন: Extracted",
     btnExtractZip:"🗂️ ফোল্ডার-কাঠামো সহ ZIP ডাউনলোড করুন", btnZipping:"⏳ জিপ বানানো হচ্ছে...",
     okZip:"✅ জিপ ফাইল তৈরি হয়ে ডাউনলোড শুরু হয়েছে", okZipEnc:"✅ এনক্রিপ্টেড জিপ তৈরি হয়ে ডাউনলোড শুরু হয়েছে",
     errGeneric:"❌ সমস্যা হয়েছে: ", scanning:"⏳ জিপ ফাইল পড়া হচ্ছে...",
@@ -383,7 +392,7 @@ const STR = {
     foundN:n=>`✅ মোট ${n} টি ফাইল পাওয়া গেছে`, selectedN:(a,b)=>`${a} / ${b} টি সিলেক্ট করা হয়েছে`,
     wrongPass:"❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।", extractedN:n=>`✅ ${n} টি ফাইল এক্সট্র্যাক্ট হয়েছে`,
     rezippedOk:"✅ ফোল্ডার-কাঠামো সহ নতুন ZIP ডাউনলোড শুরু হয়েছে",
-    removeTt:"সরান", dlTxt:"ডাউনলোড", pickAtLeastOne:"⚠️ অন্তত একটা ফাইল সিলেক্ট করুন",
+    removeTt:"সরান", dlTxt:"ডাউনলোড", dlOneTt:"এই ফাইলটি ডাউনলোড করুন", pickAtLeastOne:"⚠️ অন্তত একটা ফাইল সিলেক্ট করুন",
     filesWord:n=>`${n} টি ফাইল`, foldersWord:n=>`${n} টি ফোল্ডার`, totalSize:"মোট সাইজ",
     previewTt:"প্রিভিউ", previewLoading:"⏳ লোড হচ্ছে...", previewTooBig:"ফাইলটি অনেক বড়, প্রিভিউ দেখানো যাচ্ছে না — ডাউনলোড করুন।",
     previewUnsupported:"এই ফাইল টাইপের প্রিভিউ সাপোর্ট করে না — ডাউনলোড করে দেখুন।",
@@ -406,6 +415,7 @@ const STR = {
     btnExtract:"⬇️ Extract selected files", btnExtracting:"⏳ Extracting...",
     btnDlAuto:"⬇️⬇️ Auto-download all, one by one", btnDlAutoing:"⏳ Downloading...",
     autoDlDone:n=>`✅ Started downloading ${n} file(s) one by one — check your downloads folder`,
+    unzipZipNameLbl:"Download ZIP file name", unzipZipNamePh:"e.g. Extracted",
     btnExtractZip:"🗂️ Download as ZIP (keeps folders)", btnZipping:"⏳ Building ZIP...",
     okZip:"✅ ZIP created, download started", okZipEnc:"✅ Encrypted ZIP created, download started",
     errGeneric:"❌ Something went wrong: ", scanning:"⏳ Reading ZIP file...",
@@ -413,7 +423,7 @@ const STR = {
     foundN:n=>`✅ Found ${n} file(s)`, selectedN:(a,b)=>`${a} / ${b} selected`,
     wrongPass:"❌ Wrong password! Try again.", extractedN:n=>`✅ Extracted ${n} file(s)`,
     rezippedOk:"✅ New ZIP with folder structure — download started",
-    removeTt:"Remove", dlTxt:"Download", pickAtLeastOne:"⚠️ Select at least one file",
+    removeTt:"Remove", dlTxt:"Download", dlOneTt:"Download this file", pickAtLeastOne:"⚠️ Select at least one file",
     filesWord:n=>`${n} files`, foldersWord:n=>`${n} folders`, totalSize:"Total size",
     previewTt:"Preview", previewLoading:"⏳ Loading...", previewTooBig:"File is too large to preview — download it instead.",
     previewUnsupported:"Preview isn't supported for this file type — download it instead.",
@@ -421,6 +431,7 @@ const STR = {
 };
 let lang='bn';
 try{ lang = localStorage.getItem('ziptool-lang') || 'bn'; }catch(e){}
+if(!STR[lang]) lang='bn';
 function t(k){ return STR[lang][k]; }
 const langThumb=document.getElementById('langThumb');
 function applyStatic(){
@@ -435,7 +446,9 @@ document.querySelectorAll('.langOpt').forEach(btn=>{
     if(lang===btn.dataset.lang) return;
     lang = btn.dataset.lang;
     try{ localStorage.setItem('ziptool-lang', lang); }catch(e){}
-    applyStatic(); renderZipList(); if(currentEntries.length) renderTree();
+    applyStatic();
+    renderZipList();
+    if(currentEntries.length){ renderSummaryBar(); renderTree(); }
   });
 });
 applyStatic();
@@ -708,6 +721,7 @@ const treeWrap=document.getElementById('treeWrap'), emptyUnzip=document.getEleme
 const statusUnzip=document.getElementById('statusUnzip'), sumBar=document.getElementById('sumBar');
 const selRow=document.getElementById('selRow'), selCount=document.getElementById('selCount'), btnSelAll=document.getElementById('btnSelAll');
 const unzipPassFld=document.getElementById('unzipPassFld');
+const unzipNameFld=document.getElementById('unzipNameFld'), unzipZipName=document.getElementById('unzipZipName');
 const btnExtract=document.getElementById('btnExtract'), btnExtractTxt=document.getElementById('btnExtractTxt');
 const btnDlAuto=document.getElementById('btnDlAuto'), btnDlAutoTxt=document.getElementById('btnDlAutoTxt');
 const btnExtractZip=document.getElementById('btnExtractZip'), btnExtractZipTxt=document.getElementById('btnExtractZipTxt');
@@ -720,27 +734,35 @@ dropUnzip.addEventListener('click',()=>inputUnzip.click());
 dropUnzip.addEventListener('drop',e=>{ if(e.dataTransfer.files[0]) handleZipFile(e.dataTransfer.files[0]); });
 inputUnzip.addEventListener('change',()=>{ if(inputUnzip.files[0]) handleZipFile(inputUnzip.files[0]); });
 
+function renderSummaryBar(){
+  const folderSet = new Set();
+  currentEntries.forEach(r=>{ const parts=r.entry.filename.split('/'); if(parts.length>1) folderSet.add(parts.slice(0,-1).join('/')); });
+  const totalSize = currentEntries.reduce((s,r)=>s+(r.entry.uncompressedSize||0),0);
+  sumBar.style.display='flex';
+  sumBar.innerHTML = `<span>📄 ${t('filesWord')(currentEntries.length)}</span>` + (folderSet.size? `<span>📁 ${t('foldersWord')(folderSet.size)}</span>`:'') + `<span>💾 ${t('totalSize')}: ${fmtSize(totalSize)}</span>`;
+}
+
 async function handleZipFile(file){
   statusUnzip.textContent=t('scanning'); statusUnzip.className='status';
   treeWrap.style.display='none'; treeWrap.innerHTML=''; selRow.style.display='none';
-  unzipPassFld.style.display='none'; btnExtract.style.display='none'; btnExtractZip.style.display='none'; sumBar.style.display='none';
+  unzipPassFld.style.display='none'; unzipNameFld.style.display='none';
+  btnExtract.style.display='none'; btnDlAuto.style.display='none'; btnExtractZip.style.display='none'; sumBar.style.display='none';
   try{
     const reader = new zip.ZipReader(new zip.BlobReader(file));
     currentEntries = (await reader.getEntries()).filter(e=>!e.directory).map(e=>({entry:e, selected:true, done:false, url:null, blob:null}));
     if(!currentEntries.length) throw new Error(t('noFiles'));
     unzipPassFld.style.display = currentEntries.some(x=>x.entry.encrypted)? 'block':'none';
-    const folderSet = new Set();
-    currentEntries.forEach(r=>{ const parts=r.entry.filename.split('/'); if(parts.length>1) folderSet.add(parts.slice(0,-1).join('/')); });
-    const totalSize = currentEntries.reduce((s,r)=>s+(r.entry.uncompressedSize||0),0);
-    sumBar.style.display='flex';
-    sumBar.innerHTML = `<span>📄 ${t('filesWord')(currentEntries.length)}</span>` + (folderSet.size? `<span>📁 ${t('foldersWord')(folderSet.size)}</span>`:'') + `<span>💾 ${t('totalSize')}: ${fmtSize(totalSize)}</span>`;
+    unzipZipName.value = file.name.replace(/\.zip$/i, '') || 'Extracted';
+    renderSummaryBar();
     renderTree();
     treeWrap.style.display='block';
     selRow.style.display='flex';
+    unzipNameFld.style.display='block';
     btnExtract.style.display='flex'; btnDlAuto.style.display='flex'; btnExtractZip.style.display='flex';
     statusUnzip.textContent=t('foundN')(currentEntries.length); statusUnzip.className='status ok';
     updateSelCount();
   }catch(e){
+    currentEntries = [];
     statusUnzip.textContent=t('badZip')+e.message; statusUnzip.className='status err';
     emptyUnzip.style.display='block';
   }
@@ -769,6 +791,27 @@ function buildTree(){
   });
   return root;
 }
+function getTreeOrderedEntries(){
+  const tree = buildTree();
+  const ordered = [];
+  (function walk(node){
+    Object.keys(node.folders).sort().forEach(fn=>walk(node.folders[fn]));
+    node.files.forEach(idx=>ordered.push(currentEntries[idx]));
+  })(tree);
+  return ordered;
+}
+async function downloadSingleRow(row){
+  try{
+    const blob = await ensureBlob(row);
+    const fname = row.entry.filename.split('/').pop();
+    triggerDownload(blob, fname);
+    renderTree();
+  }catch(e){
+    const wrongPass = row.entry.encrypted;
+    statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
+    statusUnzip.className='status err';
+  }
+}
 function fileRow(idx){
   const row = currentEntries[idx];
   const li=document.createElement('li');
@@ -783,8 +826,11 @@ function fileRow(idx){
   const pv=document.createElement('button'); pv.className='ico-btn'; pv.type='button'; pv.textContent='👁️'; pv.title=t('previewTt');
   pv.addEventListener('click',()=>openPreview(row));
   li.appendChild(pv);
+  const dlBtn=document.createElement('button'); dlBtn.className='ico-btn'; dlBtn.type='button'; dlBtn.textContent='⬇️'; dlBtn.title=t('dlOneTt');
+  dlBtn.addEventListener('click',()=>downloadSingleRow(row));
+  li.appendChild(dlBtn);
   if(row.done && row.url){
-    const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.entry.filename.split('/').pop(); a.textContent=t('dlTxt');
+    const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.entry.filename.split('/').pop(); a.textContent='✓ '+t('dlTxt');
     li.appendChild(a);
   }
   return li;
@@ -827,7 +873,7 @@ async function getSelectedBlobs(toDo, pass, progCb){
 }
 
 btnExtract.addEventListener('click', async ()=>{
-  const toDo = currentEntries.filter(x=>x.selected);
+  const toDo = getTreeOrderedEntries().filter(x=>x.selected);
   if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
   const pass = document.getElementById('unzipPass').value;
   setLoading(btnExtract,btnExtractTxt,true,'btnExtracting');
@@ -849,7 +895,7 @@ btnExtract.addEventListener('click', async ()=>{
 });
 
 btnDlAuto.addEventListener('click', async ()=>{
-  const toDo = currentEntries.filter(x=>x.selected);
+  const toDo = getTreeOrderedEntries().filter(x=>x.selected);
   if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
   const pass = document.getElementById('unzipPass').value;
   setLoading(btnDlAuto,btnDlAutoTxt,true,'btnDlAutoing');
@@ -861,12 +907,16 @@ btnDlAuto.addEventListener('click', async ()=>{
       progUnzipBar.style.width=overall.toFixed(0)+'%';
       progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
     });
-    for(const {row,blob} of results){
+    for(let i=0; i<results.length; i++){
+      const {row,blob} = results[i];
       if(!row.url) row.url=URL.createObjectURL(blob);
       row.done=true;
+      progUnzipBar.style.width=(((i+1)/results.length)*100).toFixed(0)+'%';
+      progUnzipLbl.textContent=`⬇️ ${i+1}/${results.length} — ${row.entry.filename}`;
       const a=document.createElement('a'); a.href=row.url; a.download=row.entry.filename.split('/').pop();
       document.body.appendChild(a); a.click(); a.remove();
       okCount++;
+      renderTree();
       await new Promise(r=>setTimeout(r,350));
     }
   }catch(e){ wrongPass = toDo.some(r=>r.entry.encrypted); }
@@ -878,7 +928,7 @@ btnDlAuto.addEventListener('click', async ()=>{
 });
 
 btnExtractZip.addEventListener('click', async ()=>{
-  const toDo = currentEntries.filter(x=>x.selected);
+  const toDo = getTreeOrderedEntries().filter(x=>x.selected);
   if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
   const pass = document.getElementById('unzipPass').value;
   setLoading(btnExtractZip,btnExtractZipTxt,true,'btnZipping');
@@ -895,7 +945,9 @@ btnExtractZip.addEventListener('click', async ()=>{
       progUnzipBar.style.width=overall.toFixed(0)+'%';
       progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
     });
-    triggerDownload(blob, 'Extracted_'+Date.now()+'.zip');
+    let zName = (unzipZipName.value || 'Extracted').trim();
+    if(!zName.toLowerCase().endsWith('.zip')) zName += '.zip';
+    triggerDownload(blob, zName);
     progUnzipBar.style.width='100%'; progUnzipLbl.textContent='100%';
     statusUnzip.textContent=t('rezippedOk'); statusUnzip.className='status ok';
     confetti(btnExtractZip);
