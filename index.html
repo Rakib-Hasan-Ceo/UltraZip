@@ -133,7 +133,7 @@ details.composer[open] summary .chev{ transform:rotate(90deg); }
 
 ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; }
 ul.files li{
-  display:flex; align-items:center; gap:9px; background:rgba(255,255,255,.03); border:1px solid var(--card-brd);
+  display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.03); border:1px solid var(--card-brd);
   border-radius:12px; padding:9px 11px; font-size:13.5px; animation:fadeIn .25s ease;
 }
 ul.files li .ico{ flex-shrink:0; font-size:15px; }
@@ -154,7 +154,7 @@ ul.files li a.dl{ border:0; background:transparent; color:var(--emerald); font-w
 .folder .kids{ margin-inline-start:16px; padding-inline-start:10px; border-inline-start:1.5px dashed rgba(242,184,75,.35); }
 .leaf-ul{ list-style:none; margin:4px 0 4px; padding:0; display:flex; flex-direction:column; gap:6px; }
 .leaf-ul li{
-  display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.04); border:1px solid var(--card-brd);
+  display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.04); border:1px solid var(--card-brd);
   border-radius:10px; padding:8px 10px; font-size:13px;
 }
 .leaf-ul li input[type=checkbox]{ width:16px; height:16px; flex-shrink:0; accent-color:var(--gold); }
@@ -367,6 +367,7 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
       <div class="pwhint" id="zipPassHint" style="display:none;" data-i18n="aesHint">🔒 AES-256 দিয়ে এনক্রিপ্ট হবে</div>
 
       <button class="btn" id="btnMakeZip" disabled><span class="spin"></span><span id="btnMakeZipTxt" data-i18n="btnMakeZip">✅ জিপ তৈরি করে ডাউনলোড করুন</span></button>
+      <button class="btn blue" id="btnShareCreatedZip" style="display:none;"><span data-i18n="btnShareCreatedZip">📤 তৈরি করা ZIP শেয়ার করুন</span></button>
       <div class="prog" id="progZip"><div class="bar"><i id="progZipBar"></i></div><div class="lbl" id="progZipLbl"></div></div>
       <div class="status" id="statusZip"></div>
       <p class="note" data-i18n="noteZip">ℹ️ পাসওয়ার্ড দিলে ফাইলটি AES-256 দিয়ে এনক্রিপ্ট হবে — 7-Zip, WinRAR বা আধুনিক যেকোনো আনজিপ অ্যাপ দিয়ে খোলা যাবে। পাসওয়ার্ড মনে রাখবেন, এটি ফিরে পাওয়ার কোনো উপায় নেই।</p>
@@ -415,6 +416,7 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 
       <button class="btn" id="btnExtract" style="display:none;"><span class="spin"></span><span id="btnExtractTxt" data-i18n="btnExtract">⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন</span></button>
       <button class="btn blue" id="btnDlAuto" style="display:none;"><span class="spin"></span><span id="btnDlAutoTxt" data-i18n="btnDlAuto">⬇️⬇️ সবগুলো একে একে অটো-ডাউনলোড করুন</span></button>
+      <button class="btn ghost" id="btnShareSel" style="display:none;"><span class="spin"></span><span id="btnShareSelTxt" data-i18n="btnShareSel">📤 নির্বাচিত ফাইলগুলো শেয়ার করুন</span></button>
 
       <label class="fld" id="unzipNameFld" style="display:none;">
         <span data-i18n="unzipZipNameLbl">ডাউনলোড ZIP ফাইলের নাম</span>
@@ -430,6 +432,7 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
       </label>
 
       <button class="btn blue" id="btnExtractZip" style="display:none;"><span class="spin"></span><span id="btnExtractZipTxt" data-i18n="btnExtractZip">🗂️ ফোল্ডার-কাঠামো সহ ZIP ডাউনলোড করুন</span></button>
+      <button class="btn ghost" id="btnShareRezip" style="display:none;"><span data-i18n="btnShareCreatedZip">📤 তৈরি করা ZIP শেয়ার করুন</span></button>
       <div class="prog" id="progUnzip"><div class="bar"><i id="progUnzipBar"></i></div><div class="lbl" id="progUnzipLbl"></div></div>
     </section>
   </div>
@@ -487,12 +490,14 @@ const STR = {
     zipNameLbl:"জিপ ফাইলের নাম", zipPassLbl:"পাসওয়ার্ড (ঐচ্ছিক — AES-256 এনক্রিপশন)",
     zipPassPh:"খালি রাখলে পাসওয়ার্ড ছাড়া তৈরি হবে", aesHint:"🔒 AES-256 দিয়ে এনক্রিপ্ট হবে",
     btnMakeZip:"✅ জিপ তৈরি করে ডাউনলোড করুন", btnMaking:"⏳ প্রসেসিং চলছে...",
+    btnShareCreatedZip:"📤 তৈরি করা ZIP শেয়ার করুন",
     noteZip:"ℹ️ পাসওয়ার্ড দিলে ফাইলটি AES-256 দিয়ে এনক্রিপ্ট হবে — 7-Zip, WinRAR বা আধুনিক যেকোনো আনজিপ অ্যাপ দিয়ে খোলা যাবে। পাসওয়ার্ড মনে রাখবেন, এটি ফিরে পাওয়ার কোনো উপায় নেই।",
     dropZipTitle:"একটি .zip ফাইল বেছে নিন", dropZipSub:"ফোল্ডার ও পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে",
     emptyUnzip:"এখনো কোনো জিপ ফাইল দেওয়া হয়নি", selAll:"সব সিলেক্ট/বাতিল",
     unzipPassLbl:"🔐 এই জিপে পাসওয়ার্ড দেওয়া আছে", unzipPassPh:"পাসওয়ার্ড লিখুন",
     btnExtract:"⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন", btnExtracting:"⏳ এক্সট্র্যাক্ট হচ্ছে...",
     btnDlAuto:"⬇️⬇️ সবগুলো একে একে অটো-ডাউনলোড করুন", btnDlAutoing:"⏳ ডাউনলোড হচ্ছে...",
+    btnShareSel:"📤 নির্বাচিত ফাইলগুলো শেয়ার করুন", btnSharing:"⏳ শেয়ার প্রস্তুত হচ্ছে...",
     autoDlDone:n=>`✅ ${n} টি ফাইল একে একে ডাউনলোড শুরু হয়েছে — ফোনের ডাউনলোড ফোল্ডারে দেখুন`,
     unzipZipNameLbl:"ডাউনলোড ZIP ফাইলের নাম", unzipZipNamePh:"যেমন: Extracted",
     unzipNewPassLbl:"নতুন ZIP পাসওয়ার্ড (ঐচ্ছিক — AES-256)",
@@ -505,7 +510,7 @@ const STR = {
     foundN:n=>`✅ মোট ${n} টি ফাইল পাওয়া গেছে`, selectedN:(a,b)=>`${a} / ${b} টি সিলেক্ট করা হয়েছে`,
     wrongPass:"❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।", extractedN:n=>`✅ ${n} টি ফাইল এক্সট্র্যাক্ট হয়েছে`,
     rezippedOk:"✅ ফোল্ডার-কাঠামো সহ নতুন ZIP ডাউনলোড শুরু হয়েছে",
-    removeTt:"সরান", dlTxt:"ডাউনলোড", dlOneTt:"এই ফাইলটি ডাউনলোড করুন", pickAtLeastOne:"⚠️ অন্তত একটা ফাইল সিলেক্ট করুন",
+    removeTt:"সরান", dlTxt:"ডাউনলোড", dlOneTt:"এই ফাইলটি ডাউনলোড করুন", shareOneTt:"এই ফাইলটি শেয়ার করুন", pickAtLeastOne:"⚠️ অন্তত একটা ফাইল সিলেক্ট করুন",
     filesWord:n=>`${n} টি ফাইল`, foldersWord:n=>`${n} টি ফোল্ডার`, totalSize:"মোট সাইজ",
     previewTt:"প্রিভিউ", previewLoading:"⏳ লোড হচ্ছে...", previewTooBig:"ফাইলটি অনেক বড়, প্রিভিউ দেখানো যাচ্ছে না — ডাউনলোড করুন।",
     previewUnsupported:"এই ফাইল টাইপের প্রিভিউ সাপোর্ট করে না — ডাউনলোড করে দেখুন।",
@@ -518,7 +523,8 @@ const STR = {
     findPh:"খুঁজুন...", repPh:"বদলে লিখুন...", repOne:"বদলান", repAll:"সব বদলান",
     renamePh:"নতুন নাম বা ফোল্ডার পথ", renameOk:"✓ বদলান",
     copiedTag:"কপি হয়েছে ✓", pastedTag:"পেস্ট হয়েছে ✓", fmtTag:"ফরম্যাট ✓",
-    pasteErr:"বক্সে চেপে ধরে Paste করুন", shareErr:"এই ব্রাউজারে শেয়ার সাপোর্ট করে না — ডাউনলোড করুন" },
+    pasteErr:"বক্সে চেপে ধরে Paste করুন", shareErr:"এই ব্রাউজারে শেয়ার সাপোর্ট করে না — ডাউনলোড করুন",
+    shareTapAgain:"✅ ফাইল প্রস্তুত — শেয়ার করতে আবার 📤 চাপুন" },
   en:{ title:"ZIP Tool", subtitle:"Create password-protected ZIPs and extract them, right in your browser",
     tabZip:"📤 Create ZIP", tabUnzip:"📂 Extract ZIP",
     dropFileTitle:"Choose files", dropFileSub:"Multiple files allowed",
@@ -530,12 +536,14 @@ const STR = {
     zipNameLbl:"ZIP file name", zipPassLbl:"Password (optional — AES-256 encryption)",
     zipPassPh:"Leave blank for no password", aesHint:"🔒 Will be encrypted with AES-256",
     btnMakeZip:"✅ Create ZIP & Download", btnMaking:"⏳ Processing...",
+    btnShareCreatedZip:"📤 Share created ZIP",
     noteZip:"ℹ️ If you set a password, the file is encrypted with AES-256 — openable with 7-Zip, WinRAR or any modern unzip app. Remember your password, there's no way to recover it.",
     dropZipTitle:"Choose a .zip file", dropZipSub:"Folders and password-protected ZIPs supported",
     emptyUnzip:"No ZIP file given yet", selAll:"Select / deselect all",
     unzipPassLbl:"🔐 This ZIP is password-protected", unzipPassPh:"Enter password",
     btnExtract:"⬇️ Extract selected files", btnExtracting:"⏳ Extracting...",
     btnDlAuto:"⬇️⬇️ Auto-download all, one by one", btnDlAutoing:"⏳ Downloading...",
+    btnShareSel:"📤 Share selected files", btnSharing:"⏳ Preparing share...",
     autoDlDone:n=>`✅ Started downloading ${n} file(s) one by one — check your downloads folder`,
     unzipZipNameLbl:"Download ZIP file name", unzipZipNamePh:"e.g. Extracted",
     unzipNewPassLbl:"New ZIP password (optional — AES-256)",
@@ -548,7 +556,7 @@ const STR = {
     foundN:n=>`✅ Found ${n} file(s)`, selectedN:(a,b)=>`${a} / ${b} selected`,
     wrongPass:"❌ Wrong password! Try again.", extractedN:n=>`✅ Extracted ${n} file(s)`,
     rezippedOk:"✅ New ZIP with folder structure — download started",
-    removeTt:"Remove", dlTxt:"Download", dlOneTt:"Download this file", pickAtLeastOne:"⚠️ Select at least one file",
+    removeTt:"Remove", dlTxt:"Download", dlOneTt:"Download this file", shareOneTt:"Share this file", pickAtLeastOne:"⚠️ Select at least one file",
     filesWord:n=>`${n} files`, foldersWord:n=>`${n} folders`, totalSize:"Total size",
     previewTt:"Preview", previewLoading:"⏳ Loading...", previewTooBig:"File is too large to preview — download it instead.",
     previewUnsupported:"Preview isn't supported for this file type — download it instead.",
@@ -561,7 +569,8 @@ const STR = {
     findPh:"Find...", repPh:"Replace with...", repOne:"Replace", repAll:"Replace all",
     renamePh:"New name or folder path", renameOk:"✓ Rename",
     copiedTag:"Copied ✓", pastedTag:"Pasted ✓", fmtTag:"Formatted ✓",
-    pasteErr:"Tap & hold inside the box to Paste", shareErr:"Share isn't supported here — download instead" }
+    pasteErr:"Tap & hold inside the box to Paste", shareErr:"Share isn't supported here — download instead",
+    shareTapAgain:"✅ File ready — tap 📤 again to share" }
 };
 let lang='bn';
 try{ lang = localStorage.getItem('ziptool-lang') || 'bn'; }catch(e){}
@@ -638,7 +647,7 @@ function mimeForExt(name){
   const map={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',
     mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mkv:'video/x-matroska',
     mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',
-    pdf:'application/pdf'};
+    pdf:'application/pdf',zip:'application/zip'};
   return map[ext] || 'text/plain';
 }
 function previewKind(name){
@@ -708,6 +717,35 @@ togglePass(document.getElementById('unzipNewPass'), document.getElementById('tog
 document.getElementById('zipPass').addEventListener('input',e=>{
   document.getElementById('zipPassHint').style.display = e.target.value? 'flex':'none';
 });
+
+// ---------- share helper ----------
+async function shareFiles(files, statusEl){
+  if(!navigator.share){
+    if(statusEl){ statusEl.textContent = t('shareErr'); statusEl.className='status err'; }
+    return false;
+  }
+  try{
+    if(navigator.canShare && !navigator.canShare({files})){
+      const alt = files.map(f => new File([f], f.name, {type:'application/octet-stream'}));
+      if(navigator.canShare({files: alt})){
+        await navigator.share({files: alt, title: alt.length===1 ? alt[0].name : 'Files'});
+        return true;
+      }
+      if(statusEl){ statusEl.textContent = t('shareErr'); statusEl.className='status err'; }
+      return false;
+    }
+    await navigator.share({files, title: files.length===1 ? files[0].name : 'Files'});
+    return true;
+  }catch(e){
+    if(e && e.name === 'AbortError') return false;
+    if(e && e.name === 'NotAllowedError'){
+      if(statusEl){ statusEl.textContent = t('shareTapAgain'); statusEl.className='status ok'; }
+      return false;
+    }
+    if(statusEl){ statusEl.textContent = t('shareErr'); statusEl.className='status err'; }
+    return false;
+  }
+}
 
 // ---------- confetti ----------
 function confetti(originEl){
@@ -993,9 +1031,8 @@ pvShareBtn.addEventListener('click', async ()=>{
   const b = getActivePreviewBlob(); if(!b) return;
   const fname = activeRow.path.split('/').pop();
   const f = new File([b], fname, {type: b.type || mimeForExt(fname)});
-  if(navigator.canShare && navigator.canShare({files:[f]})){
-    try{ await navigator.share({files:[f], title:fname}); }catch(e){}
-  } else {
+  const ok = await shareFiles([f]);
+  if(!ok && !navigator.share){
     pvMeta.textContent = t('shareErr');
     setTimeout(updatePvMeta, 2200);
   }
@@ -1035,11 +1072,11 @@ btnAddComposed.addEventListener('click',()=>{
 });
 
 // ---------- ZIP CREATE ----------
-let zipFiles = [];
+let zipFiles = [], lastCreatedZip = null;
 const dropZip=document.getElementById('dropZip'), inputZip=document.getElementById('inputZip');
 const dropFolder=document.getElementById('dropFolder'), inputFolder=document.getElementById('inputFolder');
 const listZip=document.getElementById('listZip'), emptyZip=document.getElementById('emptyZip');
-const btnMakeZip=document.getElementById('btnMakeZip'), statusZip=document.getElementById('statusZip');
+const btnMakeZip=document.getElementById('btnMakeZip'), btnShareCreatedZip=document.getElementById('btnShareCreatedZip'), statusZip=document.getElementById('statusZip');
 const btnMakeZipTxt=document.getElementById('btnMakeZipTxt');
 const progZip=document.getElementById('progZip'), progZipBar=document.getElementById('progZipBar'), progZipLbl=document.getElementById('progZipLbl');
 
@@ -1058,12 +1095,22 @@ function addZipFiles(fileList){
 function entryPath(f){ return f.webkitRelativePath && f.webkitRelativePath.length? f.webkitRelativePath : f.name; }
 function renderZipList(){
   listZip.innerHTML='';
+  lastCreatedZip = null; btnShareCreatedZip.style.display='none';
   emptyZip.style.display = zipFiles.length? 'none':'block';
   btnMakeZip.disabled = zipFiles.length===0;
   zipFiles.forEach((f,i)=>{
     const nm = entryPath(f);
     const li=document.createElement('li');
     li.innerHTML = `<span class="ico">${fileIcon(f.name)}</span><span class="nm">${nm}</span><span class="sz">${fmtSize(f.size)}</span>`;
+    const dl=document.createElement('button'); dl.className='ico-btn'; dl.type='button'; dl.textContent='⬇️'; dl.title=t('dlOneTt');
+    dl.addEventListener('click',()=>triggerDownload(f, f.name));
+    li.appendChild(dl);
+    const sh=document.createElement('button'); sh.className='ico-btn'; sh.type='button'; sh.textContent='📤'; sh.title=t('shareOneTt');
+    sh.addEventListener('click',()=>{
+      const fileObj = f instanceof File ? f : new File([f], f.name, {type: f.type || mimeForExt(f.name)});
+      shareFiles([fileObj], statusZip);
+    });
+    li.appendChild(sh);
     const rm=document.createElement('button'); rm.className='rm'; rm.textContent='✕'; rm.title=t('removeTt');
     rm.addEventListener('click',()=>{zipFiles.splice(i,1);renderZipList();});
     li.appendChild(rm);
@@ -1107,6 +1154,8 @@ btnMakeZip.addEventListener('click', async ()=>{
     let name=(document.getElementById('zipName').value||'Archive').trim();
     if(!name.toLowerCase().endsWith('.zip')) name+='.zip';
     triggerDownload(blob,name);
+    lastCreatedZip = { blob, name };
+    btnShareCreatedZip.style.display='flex';
     progZipBar.style.width='100%'; progZipLbl.textContent='100%';
     statusZip.textContent = pass? t('okZipEnc') : t('okZip');
     statusZip.className='status ok';
@@ -1116,6 +1165,12 @@ btnMakeZip.addEventListener('click', async ()=>{
   }
   setLoading(btnMakeZip,btnMakeZipTxt,false,'btnMakeZip');
   setTimeout(()=>progZip.classList.remove('show'), 1500);
+});
+
+btnShareCreatedZip.addEventListener('click',()=>{
+  if(!lastCreatedZip) return;
+  const f = new File([lastCreatedZip.blob], lastCreatedZip.name, {type:'application/zip'});
+  shareFiles([f], statusZip);
 });
 
 // ---------- UNZIP ----------
@@ -1130,9 +1185,11 @@ const unzipNameFld=document.getElementById('unzipNameFld'), unzipZipName=documen
 const unzipNewPassFld=document.getElementById('unzipNewPassFld'), unzipNewPass=document.getElementById('unzipNewPass');
 const btnExtract=document.getElementById('btnExtract'), btnExtractTxt=document.getElementById('btnExtractTxt');
 const btnDlAuto=document.getElementById('btnDlAuto'), btnDlAutoTxt=document.getElementById('btnDlAutoTxt');
+const btnShareSel=document.getElementById('btnShareSel'), btnShareSelTxt=document.getElementById('btnShareSelTxt');
 const btnExtractZip=document.getElementById('btnExtractZip'), btnExtractZipTxt=document.getElementById('btnExtractZipTxt');
+const btnShareRezip=document.getElementById('btnShareRezip');
 const progUnzip=document.getElementById('progUnzip'), progUnzipBar=document.getElementById('progUnzipBar'), progUnzipLbl=document.getElementById('progUnzipLbl');
-let currentEntries = [];
+let currentEntries = [], lastRezip = null;
 
 dropUnzip.addEventListener('click',()=>inputUnzip.click());
 ['dragover','dragenter'].forEach(ev=>dropUnzip.addEventListener(ev,e=>{e.preventDefault();dropUnzip.classList.add('drag');}));
@@ -1163,9 +1220,10 @@ function renderSummaryBar(){
 
 async function handleZipFile(file){
   statusUnzip.textContent=t('scanning'); statusUnzip.className='status';
+  lastRezip = null; btnShareRezip.style.display='none';
   treeWrap.style.display='none'; treeWrap.innerHTML=''; selRow.style.display='none';
   unzipPassFld.style.display='none'; unzipNameFld.style.display='none'; unzipNewPassFld.style.display='none'; unzipAddBox.style.display='none';
-  btnExtract.style.display='none'; btnDlAuto.style.display='none'; btnExtractZip.style.display='none'; sumBar.style.display='none';
+  btnExtract.style.display='none'; btnDlAuto.style.display='none'; btnShareSel.style.display='none'; btnExtractZip.style.display='none'; sumBar.style.display='none';
   try{
     const reader = new zip.ZipReader(new zip.BlobReader(file));
     currentEntries = (await reader.getEntries()).filter(e=>!e.directory).map(e=>({entry:e, path:e.filename, selected:true, done:false, url:null, blob:null}));
@@ -1179,7 +1237,7 @@ async function handleZipFile(file){
     unzipAddBox.style.display='block';
     unzipNameFld.style.display='block';
     unzipNewPassFld.style.display='block';
-    btnExtract.style.display='flex'; btnDlAuto.style.display='flex'; btnExtractZip.style.display='flex';
+    btnExtract.style.display='flex'; btnDlAuto.style.display='flex'; btnShareSel.style.display='flex'; btnExtractZip.style.display='flex';
     statusUnzip.textContent=t('foundN')(currentEntries.length); statusUnzip.className='status ok';
     updateSelCount();
   }catch(e){
@@ -1233,6 +1291,19 @@ async function downloadSingleRow(row){
     statusUnzip.className='status err';
   }
 }
+async function shareSingleRow(row){
+  try{
+    const blob = await ensureBlob(row);
+    const fname = row.path.split('/').pop();
+    const f = new File([blob], fname, {type: mimeForExt(fname)});
+    renderTree();
+    await shareFiles([f], statusUnzip);
+  }catch(e){
+    const wrongPass = row.entry && row.entry.encrypted;
+    statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
+    statusUnzip.className='status err';
+  }
+}
 function fileRow(idx){
   const row = currentEntries[idx];
   const li=document.createElement('li');
@@ -1250,6 +1321,9 @@ function fileRow(idx){
   const dlBtn=document.createElement('button'); dlBtn.className='ico-btn'; dlBtn.type='button'; dlBtn.textContent='⬇️'; dlBtn.title=t('dlOneTt');
   dlBtn.addEventListener('click',()=>downloadSingleRow(row));
   li.appendChild(dlBtn);
+  const shBtn=document.createElement('button'); shBtn.className='ico-btn'; shBtn.type='button'; shBtn.textContent='📤'; shBtn.title=t('shareOneTt');
+  shBtn.addEventListener('click',()=>shareSingleRow(row));
+  li.appendChild(shBtn);
   if(row.done && row.url){
     const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.path.split('/').pop(); a.textContent='✓ '+t('dlTxt');
     li.appendChild(a);
@@ -1348,6 +1422,29 @@ btnDlAuto.addEventListener('click', async ()=>{
   setTimeout(()=>progUnzip.classList.remove('show'), 1500);
 });
 
+btnShareSel.addEventListener('click', async ()=>{
+  const toDo = getTreeOrderedEntries().filter(x=>x.selected);
+  if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
+  const pass = document.getElementById('unzipPass').value;
+  setLoading(btnShareSel, btnShareSelTxt, true, 'btnSharing');
+  try{
+    const results = await getSelectedBlobs(toDo, pass);
+    const files = results.map(({row, blob})=>{
+      if(!row.url) row.url = URL.createObjectURL(blob);
+      row.done = true;
+      const fname = row.path.split('/').pop();
+      return new File([blob], fname, {type: mimeForExt(fname)});
+    });
+    renderTree();
+    await shareFiles(files, statusUnzip);
+  }catch(e){
+    const wrongPass = toDo.some(r=>r.entry && r.entry.encrypted);
+    statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
+    statusUnzip.className='status err';
+  }
+  setLoading(btnShareSel, btnShareSelTxt, false, 'btnShareSel');
+});
+
 btnExtractZip.addEventListener('click', async ()=>{
   const toDo = getTreeOrderedEntries().filter(x=>x.selected);
   if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
@@ -1370,6 +1467,8 @@ btnExtractZip.addEventListener('click', async ()=>{
     let zName = (unzipZipName.value || 'Extracted').trim();
     if(!zName.toLowerCase().endsWith('.zip')) zName += '.zip';
     triggerDownload(blob, zName);
+    lastRezip = { blob, name: zName };
+    btnShareRezip.style.display='flex';
     progUnzipBar.style.width='100%'; progUnzipLbl.textContent='100%';
     statusUnzip.textContent = newPass ? t('okZipEnc') : t('rezippedOk'); statusUnzip.className='status ok';
     confetti(btnExtractZip);
@@ -1380,6 +1479,12 @@ btnExtractZip.addEventListener('click', async ()=>{
   }
   setLoading(btnExtractZip,btnExtractZipTxt,false,'btnExtractZip');
   setTimeout(()=>progUnzip.classList.remove('show'), 1500);
+});
+
+btnShareRezip.addEventListener('click',()=>{
+  if(!lastRezip) return;
+  const f = new File([lastRezip.blob], lastRezip.name, {type:'application/zip'});
+  shareFiles([f], statusUnzip);
 });
 </script>
 </body>
