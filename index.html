@@ -133,40 +133,41 @@ details.composer[open] summary .chev{ transform:rotate(90deg); }
 
 ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; }
 ul.files li{
-  display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.03); border:1px solid var(--card-brd);
-  border-radius:12px; padding:9px 11px; font-size:13.5px; animation:fadeIn .25s ease;
+  display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,.03); border:1px solid var(--card-brd);
+  border-radius:12px; padding:9px 11px; font-size:13.5px; animation:fadeIn .25s ease; min-width:0; overflow:hidden;
 }
-ul.files li .ico{ flex-shrink:0; font-size:15px; }
-ul.files li .nm{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-ul.files li .sz{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; flex-shrink:0; }
-ul.files li button.rm{ border:0; background:transparent; color:var(--ruby); font-size:16px; cursor:pointer; line-height:1; flex-shrink:0; padding:2px 4px; }
-ul.files li a.dl{ border:0; background:transparent; color:var(--emerald); font-weight:700; font-size:12.5px; cursor:pointer; flex-shrink:0; text-decoration:none; }
+ul.files li button.rm{ border:0; background:rgba(239,90,90,.12); color:var(--ruby); font-size:13px; width:26px; height:26px; border-radius:8px; cursor:pointer; line-height:1; flex-shrink:0; }
 
-.treewrap{ margin-top:12px; max-height:340px; overflow-y:auto; border:1px solid var(--card-brd); border-radius:14px; padding:8px; background:rgba(0,0,0,.12); }
-.folder{ border:0; }
+.treewrap{ margin-top:12px; max-height:360px; overflow-y:auto; overflow-x:hidden; border:1px solid var(--card-brd); border-radius:14px; padding:7px; background:rgba(0,0,0,.12); }
+.folder{ border:0; min-width:0; }
 .folder > summary{
-  list-style:none; cursor:pointer; padding:8px 8px; border-radius:9px; font-size:13px; font-weight:700;
-  display:flex; align-items:center; gap:7px; color:var(--text);
+  list-style:none; cursor:pointer; padding:7px 6px; border-radius:9px; font-size:13px; font-weight:700;
+  display:flex; align-items:center; gap:6px; color:var(--text); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .folder > summary::-webkit-details-marker{ display:none; }
-.folder > summary .chev{ color:var(--sapphire); font-size:11px; transition:transform .2s; }
+.folder > summary .chev{ color:var(--sapphire); font-size:11px; transition:transform .2s; flex-shrink:0; }
 .folder[open] > summary .chev{ transform:rotate(90deg); }
-.folder .kids{ margin-inline-start:16px; padding-inline-start:10px; border-inline-start:1.5px dashed rgba(242,184,75,.35); }
-.leaf-ul{ list-style:none; margin:4px 0 4px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.folder .kids{ margin-inline-start:8px; padding-inline-start:7px; border-inline-start:1.5px dashed rgba(242,184,75,.35); min-width:0; }
+.leaf-ul{ list-style:none; margin:4px 0 4px; padding:0; display:flex; flex-direction:column; gap:6px; min-width:0; }
 .leaf-ul li{
-  display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.04); border:1px solid var(--card-brd);
-  border-radius:10px; padding:8px 10px; font-size:13px;
+  display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,.04); border:1px solid var(--card-brd);
+  border-radius:10px; padding:8px 9px; font-size:13px; min-width:0; overflow:hidden;
 }
-.leaf-ul li input[type=checkbox]{ width:16px; height:16px; flex-shrink:0; accent-color:var(--gold); }
-ul.files li input[type=checkbox]{ width:16px; height:16px; flex-shrink:0; accent-color:var(--gold); }
-.leaf-ul li .nm{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
-.leaf-ul li .sz{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px; flex-shrink:0; }
-.leaf-ul li a.dl{ color:var(--emerald); font-weight:700; font-size:12px; flex-shrink:0; text-decoration:none; }
-.ico-btn{ border:0; background:rgba(255,255,255,.07); color:var(--text); width:26px; height:26px; border-radius:8px; cursor:pointer; font-size:12.5px; flex-shrink:0; transition:background .15s,transform .15s; }
-.ico-btn:hover{ background:rgba(31,184,128,.3); transform:scale(1.08); }
+.row-top{ display:flex; align-items:center; gap:7px; width:100%; min-width:0; }
+.row-top input[type=checkbox]{ width:16px; height:16px; flex-shrink:0; accent-color:var(--gold); margin:0; }
+.row-top .ico{ flex-shrink:0; font-size:14.5px; }
+.row-top .nm{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; font-weight:600; }
+.row-top .sz{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px; flex-shrink:0; }
+.row-acts{ display:flex; align-items:center; gap:6px; padding-inline-start:23px; flex-wrap:wrap; }
+.row-acts a.dl{
+  color:var(--emerald); background:rgba(31,184,128,.14); padding:4px 9px; border-radius:7px;
+  font-weight:700; font-size:11.5px; flex-shrink:0; text-decoration:none; white-space:nowrap;
+}
+.ico-btn{ border:0; background:rgba(128,128,128,.14); color:var(--text); width:28px; height:28px; border-radius:8px; cursor:pointer; font-size:13px; flex-shrink:0; transition:background .15s,transform .15s; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+.ico-btn:hover{ background:rgba(31,184,128,.3); transform:scale(1.06); }
 
 .summarybar{ display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; flex-wrap:wrap; }
-.selrow{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:12.5px; color:var(--muted); }
+.selrow{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:12.5px; color:var(--muted); gap:8px; flex-wrap:wrap; }
 .selrow button{ border:0; background:transparent; color:var(--gold); font-weight:700; cursor:pointer; font-size:12.5px; }
 
 label.fld{ display:block; margin-top:16px; }
@@ -213,15 +214,15 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
   background-size:300% 100%; animation:shimmer 1.4s linear infinite;
 }
 @keyframes shimmer{ to{ background-position:-300% 0; } }
-.prog .lbl{ font-size:11.5px; color:var(--muted); margin-top:5px; font-family:'JetBrains Mono',monospace; }
+.prog .lbl{ font-size:11.5px; color:var(--muted); margin-top:5px; font-family:'JetBrains Mono',monospace; word-break:break-all; }
 
 .note{ margin-top:14px; font-size:12px; color:var(--muted); line-height:1.65; }
-.status{ margin-top:12px; font-size:13px; font-weight:700; min-height:18px; }
+.status{ margin-top:12px; font-size:13px; font-weight:700; min-height:18px; word-break:break-word; }
 .status.ok{ color:var(--emerald); animation:pop .35s ease; } .status.err{ color:var(--ruby); animation:pop .35s ease; }
 @keyframes pop{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
 .empty{ text-align:center; color:var(--muted); font-size:13px; padding:18px 0 4px; }
 
-.confetti-piece{ position:fixed; width:7px; height:7px; border-radius:2px; z-index:80; pointer-events:none; animation:confettiFly .75s ease-out forwards; }
+.confetti-piece{ position:fixed; width:7px; height:7px; border-radius:2px; z-index:95; pointer-events:none; animation:confettiFly .75s ease-out forwards; }
 @keyframes confettiFly{ to{ transform:translate(var(--dx),var(--dy)) rotate(360deg); opacity:0; } }
 
 /* ---- full page preview ---- */
@@ -238,7 +239,7 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 .pvBack svg{ display:block; }
 .pvBack:hover{ transform:translateX(-2px) scale(1.06); box-shadow:0 8px 20px -6px rgba(242,184,75,.75); }
 .pvBack:active{ transform:scale(.92); }
-.pvTitle{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; font-size:14px; }
+.pvTitle{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; font-size:14px; }
 .pvRenameTrig{ border:0; background:rgba(128,128,128,.14); color:var(--text); width:30px; height:30px; border-radius:8px; cursor:pointer; font-size:13px; flex-shrink:0; }
 .pvAction{ border:0; background:linear-gradient(135deg,var(--gold),var(--goldD)); color:var(--ink); font-weight:800; font-size:12.5px; padding:8px 14px; border-radius:10px; cursor:pointer; flex-shrink:0; }
 .pvAction:disabled{ opacity:.4; cursor:not-allowed; }
@@ -292,6 +293,23 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 .pvHex{ width:100%; text-align:left; background:rgba(0,0,0,.22); border:1px solid var(--card-brd); border-radius:12px; padding:12px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.55; overflow-x:auto; white-space:pre; max-height:55vh; }
 .pvSavedTag{ font-size:11px; color:var(--emerald); font-weight:700; opacity:0; transition:opacity .2s; white-space:nowrap; }
 .pvSavedTag.show{ opacity:1; }
+
+/* ---- smart share modal ---- */
+.shModal{
+  position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.62); backdrop-filter:blur(6px);
+  display:none; align-items:flex-end; justify-content:center; padding:14px;
+}
+.shModal.show{ display:flex; animation:fadeIn .2s ease; }
+.shBox{
+  width:100%; max-width:460px; background:var(--bg); border:1px solid var(--card-brd);
+  border-radius:20px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.55);
+  display:flex; flex-direction:column; gap:10px;
+}
+.shHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.shTitle{ font-weight:800; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shClose{ border:0; background:rgba(128,128,128,.2); color:var(--text); width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:14px; flex-shrink:0; }
+.shNote{ margin:0; font-size:12.5px; color:var(--muted); line-height:1.55; }
+.shBox .btn{ margin-top:0; padding:12px; font-size:13.5px; }
 </style>
 </head>
 <body>
@@ -474,6 +492,21 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
   <div class="pvBody" id="pvBody"></div>
 </div>
 
+<!-- SMART SHARE MODAL -->
+<div class="shModal" id="shareModal">
+  <div class="shBox">
+    <div class="shHead">
+      <span class="shTitle" id="shTitle">📤 Share</span>
+      <button type="button" class="shClose" id="shClose">✕</button>
+    </div>
+    <p class="shNote" id="shNote"></p>
+    <button type="button" class="btn blue" id="shAsTxt" style="display:none;" data-i18n="shAsTxt">📄 .txt ফাইল হিসেবে শেয়ার করুন (WhatsApp/Telegram)</button>
+    <button type="button" class="btn" id="shAsText" style="display:none;" data-i18n="shAsText">💬 টেক্সট/কোড হিসেবে শেয়ার করুন</button>
+    <button type="button" class="btn ghost" id="shCopy" style="display:none;" data-i18n="shCopyCode">📋 কোড কপি করুন</button>
+    <button type="button" class="btn ghost" id="shDl" data-i18n="shDlFile">⬇️ ফাইলটি ডাউনলোড করুন</button>
+  </div>
+</div>
+
 <script>
 zip.configure({ useWebWorkers:false });
 
@@ -524,7 +557,13 @@ const STR = {
     renamePh:"নতুন নাম বা ফোল্ডার পথ", renameOk:"✓ বদলান",
     copiedTag:"কপি হয়েছে ✓", pastedTag:"পেস্ট হয়েছে ✓", fmtTag:"ফরম্যাট ✓",
     pasteErr:"বক্সে চেপে ধরে Paste করুন", shareErr:"এই ব্রাউজারে শেয়ার সাপোর্ট করে না — ডাউনলোড করুন",
-    shareTapAgain:"✅ ফাইল প্রস্তুত — শেয়ার করতে আবার 📤 চাপুন" },
+    shareTapAgain:"✅ ফাইল প্রস্তুত — শেয়ার করতে আবার 📤 চাপুন",
+    shModalNoteBlocked:"নিরাপত্তার কারণে ব্রাউজার সরাসরি .zip, বাইনারি বা .php/.js ফাইল শেয়ার করতে দেয় না — নিচের যেকোনো পদ্ধতিতে সহজেই WhatsApp, Telegram বা Messenger-এ পাঠান:",
+    shModalNoteTooMany:"একসাথে সর্বোচ্চ ১০টি ফাইল সরাসরি শেয়ার করা যায়। সবগুলো পাঠাতে নিচ থেকে ZIP ডাউনলোড করে ফোনের ফাইল ম্যানেজার থেকে শেয়ার করুন, অথবা ১০টি বা কম ফাইল সিলেক্ট করুন।",
+    shAsTxt:"📄 .txt ফাইল হিসেবে শেয়ার করুন (WhatsApp/Telegram)",
+    shAsText:"💬 টেক্সট/কোড হিসেবে শেয়ার করুন",
+    shCopyCode:"📋 কোড কপি করুন",
+    shDlFile:"⬇️ ফাইলটি ডাউনলোড করুন" },
   en:{ title:"ZIP Tool", subtitle:"Create password-protected ZIPs and extract them, right in your browser",
     tabZip:"📤 Create ZIP", tabUnzip:"📂 Extract ZIP",
     dropFileTitle:"Choose files", dropFileSub:"Multiple files allowed",
@@ -570,7 +609,13 @@ const STR = {
     renamePh:"New name or folder path", renameOk:"✓ Rename",
     copiedTag:"Copied ✓", pastedTag:"Pasted ✓", fmtTag:"Formatted ✓",
     pasteErr:"Tap & hold inside the box to Paste", shareErr:"Share isn't supported here — download instead",
-    shareTapAgain:"✅ File ready — tap 📤 again to share" }
+    shareTapAgain:"✅ File ready — tap 📤 again to share",
+    shModalNoteBlocked:"Browsers restrict directly sharing .zip, binaries, or code files (.php/.js). Use any option below to share via WhatsApp, Telegram, or Messenger:",
+    shModalNoteTooMany:"Up to 10 files can be shared at once. Select 10 or fewer files, or download them as a ZIP and share from your Downloads folder.",
+    shAsTxt:"📄 Share as .txt file (WhatsApp/Telegram)",
+    shAsText:"💬 Share as text/code",
+    shCopyCode:"📋 Copy code",
+    shDlFile:"⬇️ Download file" }
 };
 let lang='bn';
 try{ lang = localStorage.getItem('ziptool-lang') || 'bn'; }catch(e){}
@@ -647,7 +692,7 @@ function mimeForExt(name){
   const map={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',
     mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mkv:'video/x-matroska',
     mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',
-    pdf:'application/pdf',zip:'application/zip'};
+    pdf:'application/pdf',zip:'application/zip',txt:'text/plain',csv:'text/csv'};
   return map[ext] || 'text/plain';
 }
 function previewKind(name){
@@ -718,31 +763,95 @@ document.getElementById('zipPass').addEventListener('input',e=>{
   document.getElementById('zipPassHint').style.display = e.target.value? 'flex':'none';
 });
 
-// ---------- share helper ----------
-async function shareFiles(files, statusEl){
+// ---------- smart share modal & helper ----------
+const DIRECT_SHARE_EXTS = new Set(['jpg','jpeg','png','gif','webp','svg','bmp','ico','tif','tiff','mp3','wav','ogg','m4a','flac','aac','opus','mp4','webm','mpeg','mpg','m4v','pdf','txt','csv','rtf','vcf']);
+const shareModal=document.getElementById('shareModal'), shTitle=document.getElementById('shTitle'), shNote=document.getElementById('shNote'), shClose=document.getElementById('shClose');
+const shAsTxt=document.getElementById('shAsTxt'), shAsText=document.getElementById('shAsText'), shCopy=document.getElementById('shCopy'), shDl=document.getElementById('shDl');
+let shPayload = null;
+
+function isDirectShareable(f){
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  return DIRECT_SHARE_EXTS.has(ext);
+}
+function closeShareModal(){ shareModal.classList.remove('show'); shPayload=null; }
+shClose.addEventListener('click', closeShareModal);
+shareModal.addEventListener('click', e=>{ if(e.target===shareModal) closeShareModal(); });
+
+async function openShareModal(files, tooMany){
+  const single = files.length === 1 ? files[0] : null;
+  shTitle.textContent = '📤 ' + (single ? single.name : `${files.length} files`);
+  shNote.textContent = tooMany ? t('shModalNoteTooMany') : t('shModalNoteBlocked');
+  shAsTxt.style.display='none'; shAsText.style.display='none'; shCopy.style.display='none';
+  shDl.style.display = single ? 'flex' : 'none';
+  shPayload = { files, text: null };
+
+  if(single && single.size <= 5*1024*1024){
+    const kind = await detectKind(single.name, single);
+    if(kind === 'text'){
+      shPayload.text = await single.text();
+      if(navigator.share) shAsTxt.style.display='flex';
+      if(navigator.share && shPayload.text.length <= 80000) shAsText.style.display='flex';
+      shCopy.style.display='flex';
+      shCopy.textContent = t('shCopyCode');
+    }
+  }
+  shareModal.classList.add('show');
+}
+
+shAsTxt.addEventListener('click', async ()=>{
+  if(!shPayload || !shPayload.files[0]) return;
+  const orig = shPayload.files[0];
+  const txtFile = new File([orig], orig.name + '.txt', {type:'text/plain'});
+  try{
+    await navigator.share({files:[txtFile], title: orig.name});
+    closeShareModal();
+  }catch(e){}
+});
+shAsText.addEventListener('click', async ()=>{
+  if(!shPayload || shPayload.text===null) return;
+  try{
+    await navigator.share({title: shPayload.files[0].name, text: shPayload.text});
+    closeShareModal();
+  }catch(e){}
+});
+shCopy.addEventListener('click', async ()=>{
+  if(!shPayload || shPayload.text===null) return;
+  try{
+    await navigator.clipboard.writeText(shPayload.text);
+    shCopy.textContent = t('copiedTag');
+    setTimeout(()=>{ shCopy.textContent = t('shCopyCode'); }, 1500);
+  }catch(e){}
+});
+shDl.addEventListener('click',()=>{
+  if(!shPayload || !shPayload.files[0]) return;
+  triggerDownload(shPayload.files[0], shPayload.files[0].name);
+  closeShareModal();
+});
+
+async function shareFiles(files, statusEl, wasAsync){
+  if(files.length > 10){
+    await openShareModal(files, true);
+    return false;
+  }
   if(!navigator.share){
-    if(statusEl){ statusEl.textContent = t('shareErr'); statusEl.className='status err'; }
+    await openShareModal(files, false);
+    return false;
+  }
+  const allDirect = files.every(isDirectShareable);
+  if(wasAsync && !allDirect){
+    await openShareModal(files, false);
     return false;
   }
   try{
-    if(navigator.canShare && !navigator.canShare({files})){
-      const alt = files.map(f => new File([f], f.name, {type:'application/octet-stream'}));
-      if(navigator.canShare({files: alt})){
-        await navigator.share({files: alt, title: alt.length===1 ? alt[0].name : 'Files'});
-        return true;
-      }
-      if(statusEl){ statusEl.textContent = t('shareErr'); statusEl.className='status err'; }
-      return false;
-    }
     await navigator.share({files, title: files.length===1 ? files[0].name : 'Files'});
     return true;
   }catch(e){
     if(e && e.name === 'AbortError') return false;
-    if(e && e.name === 'NotAllowedError'){
+    if(e && e.name === 'NotAllowedError' && wasAsync && allDirect){
       if(statusEl){ statusEl.textContent = t('shareTapAgain'); statusEl.className='status ok'; }
       return false;
     }
-    if(statusEl){ statusEl.textContent = t('shareErr'); statusEl.className='status err'; }
+    await openShareModal(files, false);
     return false;
   }
 }
@@ -1031,11 +1140,7 @@ pvShareBtn.addEventListener('click', async ()=>{
   const b = getActivePreviewBlob(); if(!b) return;
   const fname = activeRow.path.split('/').pop();
   const f = new File([b], fname, {type: b.type || mimeForExt(fname)});
-  const ok = await shareFiles([f]);
-  if(!ok && !navigator.share){
-    pvMeta.textContent = t('shareErr');
-    setTimeout(updatePvMeta, 2200);
-  }
+  await shareFiles([f], null, false);
 });
 
 pvSave.addEventListener('click',()=>{
@@ -1099,21 +1204,30 @@ function renderZipList(){
   emptyZip.style.display = zipFiles.length? 'none':'block';
   btnMakeZip.disabled = zipFiles.length===0;
   zipFiles.forEach((f,i)=>{
-    const nm = entryPath(f);
+    const nmText = entryPath(f);
     const li=document.createElement('li');
-    li.innerHTML = `<span class="ico">${fileIcon(f.name)}</span><span class="nm">${nm}</span><span class="sz">${fmtSize(f.size)}</span>`;
+
+    const top=document.createElement('div'); top.className='row-top';
+    const ico=document.createElement('span'); ico.className='ico'; ico.textContent=fileIcon(f.name);
+    const nm=document.createElement('span'); nm.className='nm'; nm.textContent=nmText;
+    const sz=document.createElement('span'); sz.className='sz'; sz.textContent=fmtSize(f.size);
+    top.appendChild(ico); top.appendChild(nm); top.appendChild(sz);
+    li.appendChild(top);
+
+    const acts=document.createElement('div'); acts.className='row-acts';
     const dl=document.createElement('button'); dl.className='ico-btn'; dl.type='button'; dl.textContent='⬇️'; dl.title=t('dlOneTt');
     dl.addEventListener('click',()=>triggerDownload(f, f.name));
-    li.appendChild(dl);
+    acts.appendChild(dl);
     const sh=document.createElement('button'); sh.className='ico-btn'; sh.type='button'; sh.textContent='📤'; sh.title=t('shareOneTt');
     sh.addEventListener('click',()=>{
       const fileObj = f instanceof File ? f : new File([f], f.name, {type: f.type || mimeForExt(f.name)});
-      shareFiles([fileObj], statusZip);
+      shareFiles([fileObj], statusZip, false);
     });
-    li.appendChild(sh);
+    acts.appendChild(sh);
     const rm=document.createElement('button'); rm.className='rm'; rm.textContent='✕'; rm.title=t('removeTt');
     rm.addEventListener('click',()=>{zipFiles.splice(i,1);renderZipList();});
-    li.appendChild(rm);
+    acts.appendChild(rm);
+    li.appendChild(acts);
     listZip.appendChild(li);
   });
 }
@@ -1170,7 +1284,7 @@ btnMakeZip.addEventListener('click', async ()=>{
 btnShareCreatedZip.addEventListener('click',()=>{
   if(!lastCreatedZip) return;
   const f = new File([lastCreatedZip.blob], lastCreatedZip.name, {type:'application/zip'});
-  shareFiles([f], statusZip);
+  shareFiles([f], statusZip, false);
 });
 
 // ---------- UNZIP ----------
@@ -1292,12 +1406,13 @@ async function downloadSingleRow(row){
   }
 }
 async function shareSingleRow(row){
+  const hadBlob = !!row.blob;
   try{
     const blob = await ensureBlob(row);
     const fname = row.path.split('/').pop();
     const f = new File([blob], fname, {type: mimeForExt(fname)});
     renderTree();
-    await shareFiles([f], statusUnzip);
+    await shareFiles([f], statusUnzip, !hadBlob);
   }catch(e){
     const wrongPass = row.entry && row.entry.encrypted;
     statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
@@ -1307,27 +1422,35 @@ async function shareSingleRow(row){
 function fileRow(idx){
   const row = currentEntries[idx];
   const li=document.createElement('li');
+
+  const top=document.createElement('div'); top.className='row-top';
   const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=row.selected;
   cb.addEventListener('change',()=>{row.selected=cb.checked; updateSelCount();});
-  li.appendChild(cb);
+  top.appendChild(cb);
   const nm=document.createElement('span'); nm.className='nm'; nm.title=t('previewTt');
   nm.textContent=(fileIcon(row.path)+' '+row.path.split('/').pop());
   nm.addEventListener('click',()=>openPreview(row));
-  li.appendChild(nm);
-  const sz=document.createElement('span'); sz.className='sz'; sz.textContent=fmtSize((row.blob? row.blob.size : (row.entry? row.entry.uncompressedSize:0))||0); li.appendChild(sz);
+  top.appendChild(nm);
+  const sz=document.createElement('span'); sz.className='sz';
+  sz.textContent=fmtSize((row.blob? row.blob.size : (row.entry? row.entry.uncompressedSize:0))||0);
+  top.appendChild(sz);
+  li.appendChild(top);
+
+  const acts=document.createElement('div'); acts.className='row-acts';
   const pv=document.createElement('button'); pv.className='ico-btn'; pv.type='button'; pv.textContent='👁️'; pv.title=t('previewTt');
   pv.addEventListener('click',()=>openPreview(row));
-  li.appendChild(pv);
+  acts.appendChild(pv);
   const dlBtn=document.createElement('button'); dlBtn.className='ico-btn'; dlBtn.type='button'; dlBtn.textContent='⬇️'; dlBtn.title=t('dlOneTt');
   dlBtn.addEventListener('click',()=>downloadSingleRow(row));
-  li.appendChild(dlBtn);
+  acts.appendChild(dlBtn);
   const shBtn=document.createElement('button'); shBtn.className='ico-btn'; shBtn.type='button'; shBtn.textContent='📤'; shBtn.title=t('shareOneTt');
   shBtn.addEventListener('click',()=>shareSingleRow(row));
-  li.appendChild(shBtn);
+  acts.appendChild(shBtn);
   if(row.done && row.url){
     const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.path.split('/').pop(); a.textContent='✓ '+t('dlTxt');
-    li.appendChild(a);
+    acts.appendChild(a);
   }
+  li.appendChild(acts);
   return li;
 }
 function renderFolderNode(node, container){
@@ -1425,6 +1548,7 @@ btnDlAuto.addEventListener('click', async ()=>{
 btnShareSel.addEventListener('click', async ()=>{
   const toDo = getTreeOrderedEntries().filter(x=>x.selected);
   if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
+  const wasAsync = toDo.some(r=>!r.blob);
   const pass = document.getElementById('unzipPass').value;
   setLoading(btnShareSel, btnShareSelTxt, true, 'btnSharing');
   try{
@@ -1436,7 +1560,7 @@ btnShareSel.addEventListener('click', async ()=>{
       return new File([blob], fname, {type: mimeForExt(fname)});
     });
     renderTree();
-    await shareFiles(files, statusUnzip);
+    await shareFiles(files, statusUnzip, wasAsync);
   }catch(e){
     const wrongPass = toDo.some(r=>r.entry && r.entry.encrypted);
     statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
@@ -1484,7 +1608,7 @@ btnExtractZip.addEventListener('click', async ()=>{
 btnShareRezip.addEventListener('click',()=>{
   if(!lastRezip) return;
   const f = new File([lastRezip.blob], lastRezip.name, {type:'application/zip'});
-  shareFiles([f], statusUnzip);
+  shareFiles([f], statusUnzip, false);
 });
 </script>
 </body>
