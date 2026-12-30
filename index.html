@@ -27,6 +27,10 @@
   --bg:#080b12; --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.1);
   --text:#f3efe4; --muted:#9aa3ad; color-scheme: dark;
 }
+:root[data-theme="light"]{
+  --bg:#f8f4e9; --card:rgba(255,255,255,.68); --card-brd:rgba(120,80,20,.14);
+  --text:#241d12; --muted:#786b4e; color-scheme: light;
+}
 *{box-sizing:border-box;}
 html,body{height:100%;}
 body{
@@ -39,6 +43,7 @@ body{
 .blobs{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
 .blob{ position:absolute; border-radius:50%; filter:blur(75px); opacity:.42; }
 @media (prefers-color-scheme: light){ .blob{ opacity:.22; } }
+:root[data-theme="light"] .blob{ opacity:.22; }
 .b1{ width:360px; height:360px; top:-80px; left:-60px; background:var(--gold); animation:float1 19s ease-in-out infinite alternate; }
 .b2{ width:300px; height:300px; top:30%; right:-90px; background:var(--emerald); animation:float2 23s ease-in-out infinite alternate; }
 .b3{ width:340px; height:340px; bottom:-100px; left:20%; background:var(--sapphire); animation:float3 17s ease-in-out infinite alternate; }
@@ -59,6 +64,14 @@ h1{
 }
 @keyframes shine{ to{ background-position:200% center; } }
 header p{ margin:0; color:var(--muted); font-size:14px; }
+
+.themeBtn{
+  position:absolute; top:0; left:0; z-index:10; width:34px; height:34px; border-radius:50%;
+  background:var(--card); backdrop-filter:blur(10px); border:1px solid var(--card-brd);
+  font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  touch-action:manipulation; transition:transform .15s;
+}
+.themeBtn:active{ transform:scale(.9); }
 
 .langSwitch{
   position:absolute; top:0; right:0; z-index:10; display:flex; background:var(--card); backdrop-filter:blur(10px);
@@ -114,8 +127,8 @@ details.composer[open] summary .chev{ transform:rotate(90deg); }
   width:100%; min-height:150px; background:rgba(0,0,0,.18); border:1px solid var(--card-brd); border-radius:10px;
   padding:10px 11px; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12.5px; resize:vertical;
 }
-.composer-meta{ display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin:6px 0 8px; font-family:'JetBrains Mono',monospace; }
-.composer-tools{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:10px; }
+.composer-meta{ display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin:6px 0 10px; font-family:'JetBrains Mono',monospace; }
+.composer-tools{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:8px; }
 .btn.small{ margin-top:0; padding:10px; font-size:13.5px; }
 
 ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; }
@@ -218,41 +231,66 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 }
 @keyframes pageIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 .pvHead{
-  display:flex; align-items:center; gap:10px; padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top,0px));
-  border-bottom:1px solid var(--card-brd); background:var(--card); backdrop-filter:blur(16px);
+  display:flex; align-items:center; gap:8px; padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top,0px));
+  border-bottom:1px solid var(--card-brd); background:var(--card); backdrop-filter:blur(16px); flex-shrink:0;
 }
 .pvBack{ border:0; background:linear-gradient(135deg,var(--gold),var(--emerald)); color:var(--ink); width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:18px; font-weight:800; flex-shrink:0; box-shadow:0 6px 16px -6px rgba(242,184,75,.6); transition:transform .15s,box-shadow .15s; display:flex; align-items:center; justify-content:center; padding:0; }
 .pvBack svg{ display:block; }
 .pvBack:hover{ transform:translateX(-2px) scale(1.06); box-shadow:0 8px 20px -6px rgba(242,184,75,.75); }
 .pvBack:active{ transform:scale(.92); }
 .pvTitle{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; font-size:14px; }
+.pvRenameTrig{ border:0; background:rgba(128,128,128,.14); color:var(--text); width:30px; height:30px; border-radius:8px; cursor:pointer; font-size:13px; flex-shrink:0; }
 .pvAction{ border:0; background:linear-gradient(135deg,var(--gold),var(--goldD)); color:var(--ink); font-weight:800; font-size:12.5px; padding:8px 14px; border-radius:10px; cursor:pointer; flex-shrink:0; }
 .pvAction:disabled{ opacity:.4; cursor:not-allowed; }
 .pvTools{
-  display:none; align-items:center; gap:7px; padding:8px 16px; flex-wrap:wrap;
+  display:none; align-items:center; gap:6px; padding:8px 14px; flex-wrap:wrap;
   border-bottom:1px solid var(--card-brd); background:var(--card); backdrop-filter:blur(12px); flex-shrink:0;
 }
 .pvToolBtn{
   border:1px solid var(--card-brd); background:rgba(128,128,128,.12); color:var(--text);
-  font:inherit; font-size:12px; font-weight:700; padding:6px 11px; border-radius:9px; cursor:pointer;
+  font:inherit; font-size:12px; font-weight:700; padding:6px 10px; border-radius:9px; cursor:pointer;
   transition:background .15s, transform .12s; touch-action:manipulation;
 }
 .pvToolBtn:hover{ background:rgba(242,184,75,.2); }
+.pvToolBtn.on{ background:linear-gradient(135deg,var(--gold),var(--emerald)); color:var(--ink); border-color:transparent; }
 .pvToolBtn:active{ transform:scale(.95); }
 .pvToolBtn.danger{ color:var(--ruby); border-color:rgba(239,90,90,.35); }
 .pvToolBtn.danger:hover{ background:rgba(239,90,90,.16); }
 .pvMeta{ margin-inline-start:auto; font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
-.pvBody{ flex:1; overflow:auto; padding:18px; display:flex; align-items:flex-start; justify-content:center; }
+.pvSubBar{
+  display:none; align-items:center; gap:6px; padding:8px 14px; flex-wrap:wrap;
+  border-bottom:1px solid var(--card-brd); background:rgba(0,0,0,.15); flex-shrink:0;
+}
+.pvSubBar input{
+  flex:1; min-width:110px; background:rgba(0,0,0,.22); border:1px solid var(--card-brd);
+  border-radius:8px; padding:6px 9px; color:var(--text); font:inherit; font-size:12.5px;
+}
+.pvFindCnt{ font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+.pvBody{ flex:1; overflow:auto; padding:16px; display:flex; align-items:flex-start; justify-content:center; }
 .pvImg,.pvMedia{ max-width:100%; max-height:78vh; border-radius:12px; margin:auto; }
 .pvFrame{ width:100%; height:78vh; border:0; border-radius:12px; background:#fff; }
+.pvEditorWrap{
+  width:100%; height:100%; min-height:60vh; display:flex;
+  background:rgba(0,0,0,.2); border:1px solid var(--card-brd); border-radius:12px; overflow:hidden;
+}
+.pvGutter{
+  display:none; margin:0; padding:14px 8px; min-width:40px; text-align:right; user-select:none;
+  color:var(--muted); background:rgba(0,0,0,.14); border-inline-end:1px solid var(--card-brd);
+  font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; overflow:hidden; flex-shrink:0;
+}
+.pvEditorWrap.with-lines .pvGutter{ display:block; }
 .pvEditor{
-  width:100%; height:100%; min-height:60vh; background:rgba(0,0,0,.2); border:1px solid var(--card-brd); border-radius:12px;
+  flex:1; width:100%; height:100%; min-height:60vh; background:transparent; border:0;
   color:var(--text); font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; padding:14px; resize:none;
 }
-.pvEditor:focus{ outline:2px solid var(--gold); }
-.pvMsg{ color:var(--muted); font-size:13.5px; text-align:center; margin:auto; }
+.pvEditorWrap.with-lines .pvEditor{ white-space:pre; overflow-x:auto; }
+.pvEditor:focus{ outline:none; }
+.pvEditorWrap:focus-within{ outline:2px solid var(--gold); }
+.pvMsg{ color:var(--muted); font-size:13.5px; text-align:center; margin:auto; max-width:420px; line-height:1.65; }
 .pvMsg.err{ color:var(--ruby); }
-.pvSavedTag{ font-size:11px; color:var(--emerald); font-weight:700; margin-inline-end:8px; opacity:0; transition:opacity .2s; }
+.pvBinBox{ margin:auto; max-width:440px; width:100%; text-align:center; display:flex; flex-direction:column; gap:12px; align-items:center; }
+.pvHex{ width:100%; text-align:left; background:rgba(0,0,0,.22); border:1px solid var(--card-brd); border-radius:12px; padding:12px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.55; overflow-x:auto; white-space:pre; max-height:55vh; }
+.pvSavedTag{ font-size:11px; color:var(--emerald); font-weight:700; opacity:0; transition:opacity .2s; white-space:nowrap; }
 .pvSavedTag.show{ opacity:1; }
 </style>
 </head>
@@ -261,6 +299,7 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 
 <div id="mainView" class="wrap">
   <header>
+    <button type="button" class="themeBtn" id="themeBtn" aria-label="Theme">🌙</button>
     <div class="langSwitch" id="langSwitch">
       <button type="button" class="langOpt" data-lang="bn">বাং</button>
       <button type="button" class="langOpt" data-lang="en">EN</button>
@@ -298,13 +337,14 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
         <summary><span>✍️</span><span data-i18n="composerTitle">নাম ও কোড দিয়ে নতুন ফাইল বানান</span><span class="chev">▶</span></summary>
         <div class="composer-body">
           <input type="text" id="composerName" data-i18n-ph="composerNamePh" placeholder="ফাইলের নাম (যেমন: script.php)">
-          <textarea id="composerContent" data-i18n-ph="composerContentPh" placeholder="এখানে কোড বা টেক্সট লিখুন/পেস্ট করুন..."></textarea>
-          <div class="composer-meta"><span id="composerSize">0 B</span><span data-i18n="composerUnlimited">যত খুশি যোগ করা যাবে</span></div>
           <div class="composer-tools">
             <button type="button" class="pvToolBtn" id="btnCompPaste" data-i18n="pasteBtn">📋 পেস্ট</button>
+            <button type="button" class="pvToolBtn" id="btnCompCopy" data-i18n="copyBtn">📄 কপি</button>
             <button type="button" class="pvToolBtn danger" id="btnCompClear" data-i18n="clearBtn">🗑️ সব মুছুন</button>
             <span class="pvMeta" id="composerMsg"></span>
           </div>
+          <textarea id="composerContent" data-i18n-ph="composerContentPh" placeholder="এখানে কোড বা টেক্সট লিখুন/পেস্ট করুন..."></textarea>
+          <div class="composer-meta"><span id="composerSize">0 B</span><span data-i18n="composerUnlimited">যত খুশি যোগ করা যাবে</span></div>
           <button class="btn small blue" id="btnAddComposed" type="button" data-i18n="composerAdd">➕ এই ফাইলটা যোগ করুন</button>
         </div>
       </details>
@@ -350,6 +390,21 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
       <div class="treewrap" id="treeWrap" style="display:none;"></div>
       <p class="empty" id="emptyUnzip" data-i18n="emptyUnzip">এখনো কোনো জিপ ফাইল দেওয়া হয়নি</p>
 
+      <details class="composer" id="unzipAddBox" style="display:none;">
+        <summary><span>➕</span><span data-i18n="unzipAddTitle">এই জিপের ভেতরে নতুন ফাইল যোগ করুন</span><span class="chev">▶</span></summary>
+        <div class="composer-body">
+          <input type="text" id="unzipAddName" data-i18n-ph="unzipAddNamePh" placeholder="ফাইল ও ফোল্ডার পথ (যেমন: folder/new.php)">
+          <div class="composer-tools">
+            <button type="button" class="pvToolBtn" id="btnUnzipAddPaste" data-i18n="pasteBtn">📋 পেস্ট</button>
+            <button type="button" class="pvToolBtn danger" id="btnUnzipAddClear" data-i18n="clearBtn">🗑️ সব মুছুন</button>
+            <span class="pvMeta" id="unzipAddMsg"></span>
+          </div>
+          <textarea id="unzipAddContent" data-i18n-ph="composerContentPh" placeholder="এখানে কোড বা টেক্সট লিখুন/পেস্ট করুন..."></textarea>
+          <div class="composer-meta"><span id="unzipAddSize">0 B</span><span data-i18n="composerUnlimited">যত খুশি যোগ করা যাবে</span></div>
+          <button class="btn small blue" id="btnUnzipAddFile" type="button" data-i18n="unzipAddBtn">➕ জিপে যোগ করুন</button>
+        </div>
+      </details>
+
       <label class="fld" id="unzipPassFld" style="display:none;">
         <span data-i18n="unzipPassLbl">🔐 এই জিপে পাসওয়ার্ড দেওয়া আছে</span>
         <div class="pwdrow">
@@ -366,6 +421,14 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
         <input type="text" id="unzipZipName" data-i18n-ph="unzipZipNamePh" placeholder="যেমন: Extracted">
       </label>
 
+      <label class="fld" id="unzipNewPassFld" style="display:none;">
+        <span data-i18n="unzipNewPassLbl">নতুন ZIP পাসওয়ার্ড (ঐচ্ছিক — AES-256)</span>
+        <div class="pwdrow">
+          <input type="password" id="unzipNewPass" data-i18n-ph="zipPassPh" placeholder="খালি রাখলে পাসওয়ার্ড ছাড়া তৈরি হবে">
+          <button type="button" id="toggleUnzipNewPass">👁️</button>
+        </div>
+      </label>
+
       <button class="btn blue" id="btnExtractZip" style="display:none;"><span class="spin"></span><span id="btnExtractZipTxt" data-i18n="btnExtractZip">🗂️ ফোল্ডার-কাঠামো সহ ZIP ডাউনলোড করুন</span></button>
       <div class="prog" id="progUnzip"><div class="bar"><i id="progUnzipBar"></i></div><div class="lbl" id="progUnzipLbl"></div></div>
     </section>
@@ -376,14 +439,34 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
   <div class="pvHead">
     <button class="pvBack" id="pvBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
     <span class="pvTitle" id="pvName"></span>
+    <button type="button" class="pvRenameTrig" id="pvRenameTrig" title="Rename">✏️</button>
     <span class="pvSavedTag" id="pvSavedTag" data-i18n="savedTag">সেভ হয়েছে ✓</span>
     <button class="pvAction" id="pvSave" style="display:none;" data-i18n="saveBtn">💾 সেভ করুন</button>
   </div>
+  <div class="pvSubBar" id="pvRenameBar">
+    <input type="text" id="pvRenameIn" data-i18n-ph="renamePh" placeholder="নতুন নাম বা ফোল্ডার পথ">
+    <button type="button" class="pvToolBtn on" id="pvRenameOk" data-i18n="renameOk">✓ বদলান</button>
+    <button type="button" class="pvToolBtn" id="pvRenameCancel">✕</button>
+  </div>
   <div class="pvTools" id="pvTools">
-    <button type="button" class="pvToolBtn" id="pvPasteBtn" data-i18n="pasteBtn">📋 পেস্ট</button>
-    <button type="button" class="pvToolBtn" id="pvCopyBtn" data-i18n="copyBtn">📄 কপি</button>
-    <button type="button" class="pvToolBtn danger" id="pvClearBtn" data-i18n="clearBtn">🗑️ সব মুছুন</button>
+    <button type="button" class="pvToolBtn edOnly" id="pvPasteBtn" data-i18n="pasteBtn">📋 পেস্ট</button>
+    <button type="button" class="pvToolBtn edOnly" id="pvCopyBtn" data-i18n="copyBtn">📄 কপি</button>
+    <button type="button" class="pvToolBtn danger edOnly" id="pvClearBtn" data-i18n="clearBtn">🗑️ সব মুছুন</button>
+    <button type="button" class="pvToolBtn edOnly" id="pvFindBtn" data-i18n="findBtn">🔍 খুঁজুন</button>
+    <button type="button" class="pvToolBtn edOnly" id="pvFmtBtn" data-i18n="fmtBtn">✨ ফরম্যাট</button>
+    <button type="button" class="pvToolBtn edOnly" id="pvLineBtn" data-i18n="lineBtn">#️⃣ লাইন</button>
+    <button type="button" class="pvToolBtn" id="pvDlBtn" data-i18n="pvDlBtn">⬇️ ডাউনলোড</button>
+    <button type="button" class="pvToolBtn" id="pvShareBtn" data-i18n="pvShareBtn">📤 শেয়ার</button>
     <span class="pvMeta" id="pvMeta"></span>
+  </div>
+  <div class="pvSubBar" id="pvFindBar">
+    <input type="text" id="pvFindIn" data-i18n-ph="findPh" placeholder="খুঁজুন...">
+    <span class="pvFindCnt" id="pvFindCnt">0/0</span>
+    <button type="button" class="pvToolBtn" id="pvFindPrev">▲</button>
+    <button type="button" class="pvToolBtn" id="pvFindNext">▼</button>
+    <input type="text" id="pvRepIn" data-i18n-ph="repPh" placeholder="বদলে লিখুন...">
+    <button type="button" class="pvToolBtn" id="pvRepOne" data-i18n="repOne">বদলান</button>
+    <button type="button" class="pvToolBtn" id="pvRepAll" data-i18n="repAll">সব বদলান</button>
   </div>
   <div class="pvBody" id="pvBody"></div>
 </div>
@@ -412,6 +495,9 @@ const STR = {
     btnDlAuto:"⬇️⬇️ সবগুলো একে একে অটো-ডাউনলোড করুন", btnDlAutoing:"⏳ ডাউনলোড হচ্ছে...",
     autoDlDone:n=>`✅ ${n} টি ফাইল একে একে ডাউনলোড শুরু হয়েছে — ফোনের ডাউনলোড ফোল্ডারে দেখুন`,
     unzipZipNameLbl:"ডাউনলোড ZIP ফাইলের নাম", unzipZipNamePh:"যেমন: Extracted",
+    unzipNewPassLbl:"নতুন ZIP পাসওয়ার্ড (ঐচ্ছিক — AES-256)",
+    unzipAddTitle:"এই জিপের ভেতরে নতুন ফাইল যোগ করুন", unzipAddNamePh:"ফাইল ও ফোল্ডার পথ (যেমন: folder/new.php)",
+    unzipAddBtn:"➕ জিপে যোগ করুন",
     btnExtractZip:"🗂️ ফোল্ডার-কাঠামো সহ ZIP ডাউনলোড করুন", btnZipping:"⏳ জিপ বানানো হচ্ছে...",
     okZip:"✅ জিপ ফাইল তৈরি হয়ে ডাউনলোড শুরু হয়েছে", okZipEnc:"✅ এনক্রিপ্টেড জিপ তৈরি হয়ে ডাউনলোড শুরু হয়েছে",
     errGeneric:"❌ সমস্যা হয়েছে: ", scanning:"⏳ জিপ ফাইল পড়া হচ্ছে...",
@@ -423,10 +509,16 @@ const STR = {
     filesWord:n=>`${n} টি ফাইল`, foldersWord:n=>`${n} টি ফোল্ডার`, totalSize:"মোট সাইজ",
     previewTt:"প্রিভিউ", previewLoading:"⏳ লোড হচ্ছে...", previewTooBig:"ফাইলটি অনেক বড়, প্রিভিউ দেখানো যাচ্ছে না — ডাউনলোড করুন।",
     previewUnsupported:"এই ফাইল টাইপের প্রিভিউ সাপোর্ট করে না — ডাউনলোড করে দেখুন।",
+    binaryInfo:s=>`এটি একটি বাইনারি/কম্পাইল্ড ফাইল (${s}), টেক্সট কোড নয় — তাই সরাসরি এডিট করা যায় না। নিচ থেকে ডাউনলোড বা Hex প্রিভিউ দেখুন।`,
+    hexBtn:"🔎 Hex / টেক্সট দেখুন",
     saveBtn:"💾 সেভ করুন", savedTag:"সেভ হয়েছে ✓",
     pasteBtn:"📋 পেস্ট", copyBtn:"📄 কপি", clearBtn:"🗑️ সব মুছুন",
-    copiedTag:"কপি হয়েছে ✓", pastedTag:"পেস্ট হয়েছে ✓",
-    pasteErr:"বক্সে চেপে ধরে Paste করুন" },
+    findBtn:"🔍 খুঁজুন", fmtBtn:"✨ ফরম্যাট", lineBtn:"#️⃣ লাইন",
+    pvDlBtn:"⬇️ ডাউনলোড", pvShareBtn:"📤 শেয়ার",
+    findPh:"খুঁজুন...", repPh:"বদলে লিখুন...", repOne:"বদলান", repAll:"সব বদলান",
+    renamePh:"নতুন নাম বা ফোল্ডার পথ", renameOk:"✓ বদলান",
+    copiedTag:"কপি হয়েছে ✓", pastedTag:"পেস্ট হয়েছে ✓", fmtTag:"ফরম্যাট ✓",
+    pasteErr:"বক্সে চেপে ধরে Paste করুন", shareErr:"এই ব্রাউজারে শেয়ার সাপোর্ট করে না — ডাউনলোড করুন" },
   en:{ title:"ZIP Tool", subtitle:"Create password-protected ZIPs and extract them, right in your browser",
     tabZip:"📤 Create ZIP", tabUnzip:"📂 Extract ZIP",
     dropFileTitle:"Choose files", dropFileSub:"Multiple files allowed",
@@ -446,6 +538,9 @@ const STR = {
     btnDlAuto:"⬇️⬇️ Auto-download all, one by one", btnDlAutoing:"⏳ Downloading...",
     autoDlDone:n=>`✅ Started downloading ${n} file(s) one by one — check your downloads folder`,
     unzipZipNameLbl:"Download ZIP file name", unzipZipNamePh:"e.g. Extracted",
+    unzipNewPassLbl:"New ZIP password (optional — AES-256)",
+    unzipAddTitle:"Add a new file inside this ZIP", unzipAddNamePh:"File & folder path (e.g. folder/new.php)",
+    unzipAddBtn:"➕ Add to ZIP",
     btnExtractZip:"🗂️ Download as ZIP (keeps folders)", btnZipping:"⏳ Building ZIP...",
     okZip:"✅ ZIP created, download started", okZipEnc:"✅ Encrypted ZIP created, download started",
     errGeneric:"❌ Something went wrong: ", scanning:"⏳ Reading ZIP file...",
@@ -457,10 +552,16 @@ const STR = {
     filesWord:n=>`${n} files`, foldersWord:n=>`${n} folders`, totalSize:"Total size",
     previewTt:"Preview", previewLoading:"⏳ Loading...", previewTooBig:"File is too large to preview — download it instead.",
     previewUnsupported:"Preview isn't supported for this file type — download it instead.",
+    binaryInfo:s=>`This is a compiled/binary file (${s}), not plain text code — so it can't be edited as text. Download it or inspect the Hex view below.`,
+    hexBtn:"🔎 View Hex / Text",
     saveBtn:"💾 Save", savedTag:"Saved ✓",
     pasteBtn:"📋 Paste", copyBtn:"📄 Copy", clearBtn:"🗑️ Clear all",
-    copiedTag:"Copied ✓", pastedTag:"Pasted ✓",
-    pasteErr:"Tap & hold inside the box to Paste" }
+    findBtn:"🔍 Find", fmtBtn:"✨ Format", lineBtn:"#️⃣ Lines",
+    pvDlBtn:"⬇️ Download", pvShareBtn:"📤 Share",
+    findPh:"Find...", repPh:"Replace with...", repOne:"Replace", repAll:"Replace all",
+    renamePh:"New name or folder path", renameOk:"✓ Rename",
+    copiedTag:"Copied ✓", pastedTag:"Pasted ✓", fmtTag:"Formatted ✓",
+    pasteErr:"Tap & hold inside the box to Paste", shareErr:"Share isn't supported here — download instead" }
 };
 let lang='bn';
 try{ lang = localStorage.getItem('ziptool-lang') || 'bn'; }catch(e){}
@@ -487,11 +588,24 @@ document.querySelectorAll('.langOpt').forEach(btn=>{
 applyStatic();
 
 // ---------- theme ----------
+const themeBtn = document.getElementById('themeBtn');
+let userTheme = null;
+try{ userTheme = localStorage.getItem('ziptool-theme'); }catch(e){}
+function applyTheme(th){
+  document.documentElement.setAttribute('data-theme', th);
+  themeBtn.textContent = th === 'dark' ? '☀️' : '🌙';
+}
 try{
   const m=window.matchMedia('(prefers-color-scheme: dark)');
-  document.documentElement.setAttribute('data-theme', m.matches?'dark':'light');
-  m.addEventListener('change',e=>document.documentElement.setAttribute('data-theme', e.matches?'dark':'light'));
-}catch(e){}
+  applyTheme(userTheme || (m.matches?'dark':'light'));
+  m.addEventListener('change',e=>{ if(!userTheme) applyTheme(e.matches?'dark':'light'); });
+}catch(e){ applyTheme(userTheme || 'dark'); }
+themeBtn.addEventListener('click',()=>{
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  userTheme = cur==='dark' ? 'light' : 'dark';
+  try{ localStorage.setItem('ziptool-theme', userTheme); }catch(e){}
+  applyTheme(userTheme);
+});
 
 // ---------- tabs ----------
 document.querySelectorAll('.tab').forEach(b=>{
@@ -528,15 +642,54 @@ function mimeForExt(name){
   return map[ext] || 'text/plain';
 }
 function previewKind(name){
-  const ext=(name.split('.').pop()||'').toLowerCase();
+  const base = (name.split('/').pop()||'').toLowerCase();
+  const ext = base.includes('.') ? base.split('.').pop() : '';
   if(['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext)) return 'image';
   if(['mp4','webm','mov','mkv','avi'].includes(ext)) return 'video';
   if(['mp3','wav','ogg','m4a','flac','aac'].includes(ext)) return 'audio';
   if(ext==='pdf') return 'pdf';
-  const textExts=['txt','md','json','js','ts','jsx','tsx','css','html','htm','xml','yml','yaml','php','py','java','c','cpp','h','hpp','cs','rb','go','rs','sh','bat','ini','conf','log','csv','sql','vue','svelte','graphql'];
-  if(textExts.includes(ext)) return 'text';
+  const textNames=['makefile','dockerfile','readme','license','.env','.htaccess','.gitignore'];
+  const textExts=['txt','md','json','js','ts','jsx','tsx','css','scss','less','html','htm','xml','yml','yaml','toml','php','py','java','c','cpp','h','hpp','cs','rb','go','rs','sh','bash','zsh','bat','ini','conf','log','csv','sql','vue','svelte','graphql','dart','kt','swift','lua','pl','env'];
+  if(textExts.includes(ext) || textNames.includes(base)) return 'text';
   return 'other';
 }
+async function detectKind(name, blob){
+  const k = previewKind(name);
+  if(k !== 'other') return k;
+  if(blob.size === 0) return 'text';
+  const slice = new Uint8Array(await blob.slice(0, 8192).arrayBuffer());
+  let bad = 0;
+  for(let i=0; i<slice.length; i++){
+    const b = slice[i];
+    if(b === 0) return 'binary';
+    if(b < 9 || (b > 13 && b < 32 && b !== 27)) bad++;
+  }
+  return (bad / slice.length < 0.05) ? 'text' : 'binary';
+}
+function binarySummary(slice, size){
+  let sig = fmtSize(size);
+  if(slice.length>=4 && slice[0]===0x7f && slice[1]===0x45 && slice[2]===0x4c && slice[3]===0x46) sig = 'Linux ELF Binary • '+sig;
+  else if(slice.length>=2 && slice[0]===0x4d && slice[1]===0x5a) sig = 'Windows EXE/DLL • '+sig;
+  else if(slice.length>=4 && slice[0]===0xca && slice[1]===0xfe && slice[2]===0xba && slice[3]===0xbe) sig = 'Mach-O / Java Class • '+sig;
+  return sig;
+}
+function hexDump(bytes){
+  const lines = [];
+  for(let i=0; i<bytes.length; i+=16){
+    const off = i.toString(16).padStart(6,'0');
+    const hex = [], asc = [];
+    for(let j=0; j<16; j++){
+      if(i+j < bytes.length){
+        const b = bytes[i+j];
+        hex.push(b.toString(16).padStart(2,'0'));
+        asc.push(b>=32 && b<=126 ? String.fromCharCode(b) : '.');
+      } else { hex.push('  '); }
+    }
+    lines.push(`${off}  ${hex.slice(0,8).join(' ')}  ${hex.slice(8).join(' ')}  |${asc.join('')}|`);
+  }
+  return lines.join('\n');
+}
+
 function setLoading(btn,txtEl,loading,key){
   btn.classList.toggle('loading',loading);
   btn.disabled=loading;
@@ -551,6 +704,7 @@ function togglePass(input,btn){
 }
 togglePass(document.getElementById('zipPass'), document.getElementById('toggleZipPass'));
 togglePass(document.getElementById('unzipPass'), document.getElementById('toggleUnzipPass'));
+togglePass(document.getElementById('unzipNewPass'), document.getElementById('toggleUnzipNewPass'));
 document.getElementById('zipPass').addEventListener('input',e=>{
   document.getElementById('zipPassHint').style.display = e.target.value? 'flex':'none';
 });
@@ -589,6 +743,16 @@ async function pasteIntoTextarea(ta, msgEl){
     if(msgEl){ msgEl.textContent = t('pasteErr'); setTimeout(()=>{ if(msgEl.textContent===t('pasteErr')) msgEl.textContent=''; }, 2400); }
   }
 }
+async function copyFromTextarea(ta, btn, key){
+  try{
+    await navigator.clipboard.writeText(ta.value);
+    btn.textContent = t('copiedTag');
+    setTimeout(()=>{ btn.textContent = t(key); }, 1400);
+  }catch(e){
+    ta.select();
+    try{ document.execCommand('copy'); btn.textContent=t('copiedTag'); setTimeout(()=>{ btn.textContent=t(key); }, 1400); }catch(_){}
+  }
+}
 function clearTextarea(ta){
   ta.value = '';
   ta.focus();
@@ -599,14 +763,20 @@ function clearTextarea(ta){
 const previewPage=document.getElementById('previewPage'), mainView=document.getElementById('mainView');
 const pvName=document.getElementById('pvName'), pvBody=document.getElementById('pvBody');
 const pvBack=document.getElementById('pvBack'), pvSave=document.getElementById('pvSave'), pvSavedTag=document.getElementById('pvSavedTag');
-const pvTools=document.getElementById('pvTools'), pvPasteBtn=document.getElementById('pvPasteBtn'), pvCopyBtn=document.getElementById('pvCopyBtn'), pvClearBtn=document.getElementById('pvClearBtn'), pvMeta=document.getElementById('pvMeta');
-let pvObjectUrl=null, activeRow=null;
+const pvRenameTrig=document.getElementById('pvRenameTrig'), pvRenameBar=document.getElementById('pvRenameBar'), pvRenameIn=document.getElementById('pvRenameIn'), pvRenameOk=document.getElementById('pvRenameOk'), pvRenameCancel=document.getElementById('pvRenameCancel');
+const pvTools=document.getElementById('pvTools'), pvPasteBtn=document.getElementById('pvPasteBtn'), pvCopyBtn=document.getElementById('pvCopyBtn'), pvClearBtn=document.getElementById('pvClearBtn');
+const pvFindBtn=document.getElementById('pvFindBtn'), pvFmtBtn=document.getElementById('pvFmtBtn'), pvLineBtn=document.getElementById('pvLineBtn'), pvDlBtn=document.getElementById('pvDlBtn'), pvShareBtn=document.getElementById('pvShareBtn'), pvMeta=document.getElementById('pvMeta');
+const pvFindBar=document.getElementById('pvFindBar'), pvFindIn=document.getElementById('pvFindIn'), pvFindCnt=document.getElementById('pvFindCnt'), pvFindPrev=document.getElementById('pvFindPrev'), pvFindNext=document.getElementById('pvFindNext'), pvRepIn=document.getElementById('pvRepIn'), pvRepOne=document.getElementById('pvRepOne'), pvRepAll=document.getElementById('pvRepAll');
+let pvObjectUrl=null, activeRow=null, showLines=false, lastLineCount=-1, findIdx=-1;
 
 function showPreviewPage(){ mainView.style.display='none'; previewPage.style.display='flex'; }
 function hidePreviewPage(){
   mainView.style.display=''; previewPage.style.display='none';
   if(pvObjectUrl){ URL.revokeObjectURL(pvObjectUrl); pvObjectUrl=null; }
-  pvBody.innerHTML=''; pvSave.style.display='none'; pvTools.style.display='none'; pvMeta.textContent=''; activeRow=null;
+  pvBody.innerHTML=''; pvSave.style.display='none'; pvTools.style.display='none';
+  pvFindBar.style.display='none'; pvRenameBar.style.display='none';
+  pvFindBtn.classList.remove('on'); pvLineBtn.classList.remove('on'); showLines=false; lastLineCount=-1;
+  pvMeta.textContent=''; activeRow=null;
 }
 window.addEventListener('hashchange', ()=>{ if(location.hash==='#preview') showPreviewPage(); else hidePreviewPage(); });
 pvBack.addEventListener('click',()=>{ if(location.hash==='#preview') location.hash=''; else hidePreviewPage(); });
@@ -615,8 +785,17 @@ function updatePvMeta(){
   const ta = pvBody.querySelector('.pvEditor');
   if(!ta){ pvMeta.textContent=''; return; }
   const bytes = new Blob([ta.value]).size;
-  const lines = ta.value ? ta.value.split('\n').length : 0;
+  const lines = ta.value ? ta.value.split('\n').length : 1;
   pvMeta.textContent = `${fmtSize(bytes)} • ${lines} ln`;
+  if(showLines && lines !== lastLineCount){
+    lastLineCount = lines;
+    const gut = document.getElementById('pvGutter');
+    if(gut){
+      let s=''; for(let i=1;i<=lines;i++) s += i+'\n';
+      gut.textContent = s;
+    }
+  }
+  if(pvFindBar.style.display==='flex') updateFindCount();
 }
 
 async function ensureBlob(row){
@@ -628,69 +807,200 @@ async function ensureBlob(row){
 }
 function pvEditorKeydown(e){
   if(e.key==='Tab'){ e.preventDefault(); const el=e.target, s=el.selectionStart, en=el.selectionEnd;
-    el.value = el.value.slice(0,s)+'  '+el.value.slice(en); el.selectionStart=el.selectionEnd=s+2; }
+    el.value = el.value.slice(0,s)+'  '+el.value.slice(en); el.selectionStart=el.selectionEnd=s+2; el.dispatchEvent(new Event('input')); }
 }
 async function openPreview(row){
   activeRow = row;
-  pvName.textContent = row.entry.filename.split('/').pop();
-  pvSave.style.display='none'; pvTools.style.display='none'; pvSavedTag.classList.remove('show');
+  pvName.textContent = row.path.split('/').pop();
+  pvSave.style.display='none'; pvTools.style.display='none'; pvFindBar.style.display='none'; pvRenameBar.style.display='none';
+  pvSavedTag.classList.remove('show');
   pvBody.innerHTML = `<div class="pvMsg">${t('previewLoading')}</div>`;
   if(location.hash!=='#preview') location.hash='preview'; else showPreviewPage();
   try{
     const blob = await ensureBlob(row);
     renderTree();
-    const kind = previewKind(row.entry.filename);
+    const kind = await detectKind(row.path, blob);
     pvBody.innerHTML='';
+    pvTools.style.display='flex';
+    const isEd = kind==='text';
+    pvTools.querySelectorAll('.edOnly').forEach(el=>el.style.display = isEd ? '' : 'none');
+
     if(kind==='image'||kind==='video'||kind==='audio'||kind==='pdf'){
       const buf = await blob.arrayBuffer();
-      const b2 = new Blob([buf], {type:mimeForExt(row.entry.filename)});
+      const b2 = new Blob([buf], {type:mimeForExt(row.path)});
       pvObjectUrl = URL.createObjectURL(b2);
+      pvMeta.textContent = fmtSize(blob.size);
       if(kind==='image'){ const el=document.createElement('img'); el.src=pvObjectUrl; el.className='pvImg'; pvBody.appendChild(el); }
       else if(kind==='video'){ const el=document.createElement('video'); el.src=pvObjectUrl; el.controls=true; el.className='pvMedia'; pvBody.appendChild(el); }
       else if(kind==='audio'){ const el=document.createElement('audio'); el.src=pvObjectUrl; el.controls=true; el.style.width='100%'; pvBody.appendChild(el); }
       else { const el=document.createElement('iframe'); el.src=pvObjectUrl; el.className='pvFrame'; pvBody.appendChild(el); }
     } else if(kind==='text'){
       if(blob.size > 5*1024*1024){
+        pvTools.querySelectorAll('.edOnly').forEach(el=>el.style.display='none');
         pvBody.innerHTML = `<p class="pvMsg">${t('previewTooBig')}</p>`;
       } else {
         const txt = await blob.text();
+        const wrap=document.createElement('div'); wrap.className='pvEditorWrap';
+        const gut=document.createElement('pre'); gut.className='pvGutter'; gut.id='pvGutter'; gut.setAttribute('aria-hidden','true');
         const ta=document.createElement('textarea'); ta.className='pvEditor'; ta.value=txt; ta.spellcheck=false;
         ta.addEventListener('keydown', pvEditorKeydown);
         ta.addEventListener('input', updatePvMeta);
-        pvBody.appendChild(ta);
+        ta.addEventListener('scroll', ()=>{ gut.scrollTop = ta.scrollTop; });
+        wrap.appendChild(gut); wrap.appendChild(ta);
+        pvBody.appendChild(wrap);
         pvSave.style.display='inline-flex';
-        pvTools.style.display='flex';
+        lastLineCount = -1;
         updatePvMeta();
       }
+    } else if(kind==='binary'){
+      const slice = new Uint8Array(await blob.slice(0, 16384).arrayBuffer());
+      const sig = binarySummary(slice, blob.size);
+      pvMeta.textContent = fmtSize(blob.size);
+      const box=document.createElement('div'); box.className='pvBinBox';
+      const msg=document.createElement('p'); msg.className='pvMsg'; msg.textContent=t('binaryInfo')(sig);
+      const hexBtn=document.createElement('button'); hexBtn.type='button'; hexBtn.className='pvToolBtn'; hexBtn.textContent=t('hexBtn');
+      hexBtn.addEventListener('click',()=>{
+        hexBtn.remove();
+        const pre=document.createElement('pre'); pre.className='pvHex'; pre.textContent=hexDump(slice);
+        box.appendChild(pre);
+      });
+      box.appendChild(msg); box.appendChild(hexBtn);
+      pvBody.appendChild(box);
     } else {
       pvBody.innerHTML = `<p class="pvMsg">${t('previewUnsupported')}</p>`;
     }
   }catch(e){
-    const wrongPass = row.entry.encrypted;
+    const wrongPass = row.entry && row.entry.encrypted;
     pvBody.innerHTML = `<p class="pvMsg err">${wrongPass? t('wrongPass') : t('errGeneric')+e.message}</p>`;
   }
 }
-pvPasteBtn.addEventListener('click',()=>{
-  const ta = pvBody.querySelector('.pvEditor');
-  if(ta) pasteIntoTextarea(ta, pvMeta);
+
+// rename
+pvRenameTrig.addEventListener('click',()=>{
+  if(!activeRow) return;
+  const open = pvRenameBar.style.display==='flex';
+  pvRenameBar.style.display = open ? 'none' : 'flex';
+  if(!open){ pvRenameIn.value = activeRow.path; pvRenameIn.focus(); pvRenameIn.select(); }
 });
-pvCopyBtn.addEventListener('click', async ()=>{
-  const ta = pvBody.querySelector('.pvEditor');
-  if(!ta) return;
-  try{
-    await navigator.clipboard.writeText(ta.value);
-    const old = pvCopyBtn.textContent;
-    pvCopyBtn.textContent = t('copiedTag');
-    setTimeout(()=>{ pvCopyBtn.textContent = t('copyBtn'); }, 1400);
-  }catch(e){
-    ta.select();
-    try{ document.execCommand('copy'); }catch(_){}
+pvRenameCancel.addEventListener('click',()=>{ pvRenameBar.style.display='none'; });
+pvRenameOk.addEventListener('click',()=>{
+  if(!activeRow) return;
+  const np = pvRenameIn.value.trim().replace(/^\/+/, '');
+  if(!np) return;
+  activeRow.path = np;
+  pvName.textContent = np.split('/').pop();
+  pvRenameBar.style.display='none';
+  renderSummaryBar(); renderTree();
+  pvSavedTag.classList.add('show');
+  setTimeout(()=>pvSavedTag.classList.remove('show'), 1400);
+});
+
+// editor tools
+pvPasteBtn.addEventListener('click',()=>{ const ta=pvBody.querySelector('.pvEditor'); if(ta) pasteIntoTextarea(ta, pvMeta); });
+pvCopyBtn.addEventListener('click',()=>{ const ta=pvBody.querySelector('.pvEditor'); if(ta) copyFromTextarea(ta, pvCopyBtn, 'copyBtn'); });
+pvClearBtn.addEventListener('click',()=>{ const ta=pvBody.querySelector('.pvEditor'); if(ta) clearTextarea(ta); });
+pvLineBtn.addEventListener('click',()=>{
+  const wrap=pvBody.querySelector('.pvEditorWrap'); if(!wrap) return;
+  showLines = !showLines;
+  wrap.classList.toggle('with-lines', showLines);
+  pvLineBtn.classList.toggle('on', showLines);
+  lastLineCount = -1;
+  updatePvMeta();
+});
+pvFmtBtn.addEventListener('click',()=>{
+  const ta=pvBody.querySelector('.pvEditor'); if(!ta || !activeRow) return;
+  const ext=(activeRow.path.split('.').pop()||'').toLowerCase();
+  if(ext==='json'){
+    try{ ta.value = JSON.stringify(JSON.parse(ta.value), null, 2); }
+    catch(e){ ta.value = ta.value.replace(/\r\n/g,'\n').split('\n').map(l=>l.replace(/[ \t]+$/,'')).join('\n'); }
+  } else {
+    ta.value = ta.value.replace(/\r\n/g,'\n').split('\n').map(l=>l.replace(/[ \t]+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n');
+  }
+  ta.dispatchEvent(new Event('input'));
+  pvMeta.textContent = t('fmtTag');
+  setTimeout(updatePvMeta, 1200);
+});
+
+// find & replace
+function findMatches(text, q){
+  if(!q) return [];
+  const res=[], low=text.toLowerCase(), ql=q.toLowerCase();
+  let pos=0;
+  while((pos=low.indexOf(ql, pos))!==-1){ res.push(pos); pos+=ql.length; }
+  return res;
+}
+function updateFindCount(){
+  const ta=pvBody.querySelector('.pvEditor'); if(!ta) return [];
+  const m=findMatches(ta.value, pvFindIn.value);
+  if(findIdx >= m.length) findIdx = m.length ? 0 : -1;
+  pvFindCnt.textContent = `${m.length ? (findIdx+1) : 0}/${m.length}`;
+  return m;
+}
+function jumpFind(dir){
+  const ta=pvBody.querySelector('.pvEditor'); if(!ta) return;
+  const q=pvFindIn.value; const m=findMatches(ta.value, q);
+  if(!m.length){ findIdx=-1; pvFindCnt.textContent='0/0'; return; }
+  findIdx = dir>=0 ? (findIdx+1)%m.length : (findIdx-1+m.length)%m.length;
+  const pos=m[findIdx];
+  ta.focus(); ta.setSelectionRange(pos, pos+q.length);
+  const linesBefore = ta.value.slice(0, pos).split('\n').length - 1;
+  ta.scrollTop = Math.max(0, linesBefore * 22 - ta.clientHeight / 3);
+  pvFindCnt.textContent = `${findIdx+1}/${m.length}`;
+}
+pvFindBtn.addEventListener('click',()=>{
+  const open = pvFindBar.style.display==='flex';
+  pvFindBar.style.display = open ? 'none' : 'flex';
+  pvFindBtn.classList.toggle('on', !open);
+  if(!open){ findIdx=-1; pvFindIn.focus(); updateFindCount(); }
+});
+pvFindIn.addEventListener('input',()=>{ findIdx=-1; updateFindCount(); });
+pvFindNext.addEventListener('click',()=>jumpFind(1));
+pvFindPrev.addEventListener('click',()=>jumpFind(-1));
+pvRepOne.addEventListener('click',()=>{
+  const ta=pvBody.querySelector('.pvEditor'); if(!ta) return;
+  const q=pvFindIn.value; if(!q) return;
+  const s=ta.selectionStart, e=ta.selectionEnd;
+  if(ta.value.slice(s,e).toLowerCase()===q.toLowerCase()){
+    const rep=pvRepIn.value;
+    ta.value = ta.value.slice(0,s) + rep + ta.value.slice(e);
+    ta.setSelectionRange(s, s+rep.length);
+    ta.dispatchEvent(new Event('input'));
+    jumpFind(1);
+  } else { jumpFind(1); }
+});
+pvRepAll.addEventListener('click',()=>{
+  const ta=pvBody.querySelector('.pvEditor'); if(!ta) return;
+  const q=pvFindIn.value; if(!q) return;
+  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  ta.value = ta.value.replace(new RegExp(esc,'gi'), pvRepIn.value);
+  findIdx=-1;
+  ta.dispatchEvent(new Event('input'));
+});
+
+// download & share from preview
+function getActivePreviewBlob(){
+  const ta=pvBody.querySelector('.pvEditor');
+  if(ta) return new Blob([ta.value], {type:'text/plain'});
+  return activeRow ? activeRow.blob : null;
+}
+pvDlBtn.addEventListener('click',()=>{
+  if(!activeRow) return;
+  const b = getActivePreviewBlob(); if(!b) return;
+  triggerDownload(b, activeRow.path.split('/').pop());
+});
+pvShareBtn.addEventListener('click', async ()=>{
+  if(!activeRow) return;
+  const b = getActivePreviewBlob(); if(!b) return;
+  const fname = activeRow.path.split('/').pop();
+  const f = new File([b], fname, {type: b.type || mimeForExt(fname)});
+  if(navigator.canShare && navigator.canShare({files:[f]})){
+    try{ await navigator.share({files:[f], title:fname}); }catch(e){}
+  } else {
+    pvMeta.textContent = t('shareErr');
+    setTimeout(updatePvMeta, 2200);
   }
 });
-pvClearBtn.addEventListener('click',()=>{
-  const ta = pvBody.querySelector('.pvEditor');
-  if(ta) clearTextarea(ta);
-});
+
 pvSave.addEventListener('click',()=>{
   const ta = pvBody.querySelector('.pvEditor');
   if(!ta || !activeRow) return;
@@ -699,6 +1009,7 @@ pvSave.addEventListener('click',()=>{
   activeRow.blob = newBlob; activeRow.url = URL.createObjectURL(newBlob); activeRow.done = true;
   pvSavedTag.classList.add('show');
   setTimeout(()=>pvSavedTag.classList.remove('show'), 1800);
+  renderSummaryBar();
   renderTree();
   confetti(pvSave);
 });
@@ -706,11 +1017,12 @@ pvSave.addEventListener('click',()=>{
 // ---------- FILE COMPOSER ----------
 const composerName=document.getElementById('composerName'), composerContent=document.getElementById('composerContent');
 const composerSize=document.getElementById('composerSize'), btnAddComposed=document.getElementById('btnAddComposed');
-const btnCompPaste=document.getElementById('btnCompPaste'), btnCompClear=document.getElementById('btnCompClear'), composerMsg=document.getElementById('composerMsg');
+const btnCompPaste=document.getElementById('btnCompPaste'), btnCompCopy=document.getElementById('btnCompCopy'), btnCompClear=document.getElementById('btnCompClear'), composerMsg=document.getElementById('composerMsg');
 composerContent.addEventListener('input',()=>{
   composerSize.textContent = fmtSize(new Blob([composerContent.value]).size);
 });
 btnCompPaste.addEventListener('click',()=>pasteIntoTextarea(composerContent, composerMsg));
+btnCompCopy.addEventListener('click',()=>copyFromTextarea(composerContent, btnCompCopy, 'copyBtn'));
 btnCompClear.addEventListener('click',()=>clearTextarea(composerContent));
 btnAddComposed.addEventListener('click',()=>{
   const name=composerName.value.trim();
@@ -811,8 +1123,11 @@ const dropUnzip=document.getElementById('dropUnzip'), inputUnzip=document.getEle
 const treeWrap=document.getElementById('treeWrap'), emptyUnzip=document.getElementById('emptyUnzip');
 const statusUnzip=document.getElementById('statusUnzip'), sumBar=document.getElementById('sumBar');
 const selRow=document.getElementById('selRow'), selCount=document.getElementById('selCount'), btnSelAll=document.getElementById('btnSelAll');
+const unzipAddBox=document.getElementById('unzipAddBox'), unzipAddName=document.getElementById('unzipAddName'), unzipAddContent=document.getElementById('unzipAddContent'), unzipAddSize=document.getElementById('unzipAddSize'), unzipAddMsg=document.getElementById('unzipAddMsg');
+const btnUnzipAddPaste=document.getElementById('btnUnzipAddPaste'), btnUnzipAddClear=document.getElementById('btnUnzipAddClear'), btnUnzipAddFile=document.getElementById('btnUnzipAddFile');
 const unzipPassFld=document.getElementById('unzipPassFld');
 const unzipNameFld=document.getElementById('unzipNameFld'), unzipZipName=document.getElementById('unzipZipName');
+const unzipNewPassFld=document.getElementById('unzipNewPassFld'), unzipNewPass=document.getElementById('unzipNewPass');
 const btnExtract=document.getElementById('btnExtract'), btnExtractTxt=document.getElementById('btnExtractTxt');
 const btnDlAuto=document.getElementById('btnDlAuto'), btnDlAutoTxt=document.getElementById('btnDlAutoTxt');
 const btnExtractZip=document.getElementById('btnExtractZip'), btnExtractZipTxt=document.getElementById('btnExtractZipTxt');
@@ -825,10 +1140,23 @@ dropUnzip.addEventListener('click',()=>inputUnzip.click());
 dropUnzip.addEventListener('drop',e=>{ if(e.dataTransfer.files[0]) handleZipFile(e.dataTransfer.files[0]); });
 inputUnzip.addEventListener('change',()=>{ if(inputUnzip.files[0]) handleZipFile(inputUnzip.files[0]); });
 
+unzipAddContent.addEventListener('input',()=>{ unzipAddSize.textContent = fmtSize(new Blob([unzipAddContent.value]).size); });
+btnUnzipAddPaste.addEventListener('click',()=>pasteIntoTextarea(unzipAddContent, unzipAddMsg));
+btnUnzipAddClear.addEventListener('click',()=>clearTextarea(unzipAddContent));
+btnUnzipAddFile.addEventListener('click',()=>{
+  const p = unzipAddName.value.trim().replace(/^\/+/, '');
+  if(!p){ unzipAddSize.textContent = t('composerNeedName'); return; }
+  const blob = new Blob([unzipAddContent.value], {type:'text/plain'});
+  currentEntries.push({ entry:null, path:p, selected:true, done:true, url:URL.createObjectURL(blob), blob });
+  unzipAddName.value=''; unzipAddContent.value=''; unzipAddSize.textContent='0 B';
+  renderSummaryBar(); renderTree();
+  confetti(btnUnzipAddFile);
+});
+
 function renderSummaryBar(){
   const folderSet = new Set();
-  currentEntries.forEach(r=>{ const parts=r.entry.filename.split('/'); if(parts.length>1) folderSet.add(parts.slice(0,-1).join('/')); });
-  const totalSize = currentEntries.reduce((s,r)=>s+(r.entry.uncompressedSize||0),0);
+  currentEntries.forEach(r=>{ const parts=r.path.split('/'); if(parts.length>1) folderSet.add(parts.slice(0,-1).join('/')); });
+  const totalSize = currentEntries.reduce((s,r)=>s+(r.blob ? r.blob.size : (r.entry ? r.entry.uncompressedSize : 0)), 0);
   sumBar.style.display='flex';
   sumBar.innerHTML = `<span>📄 ${t('filesWord')(currentEntries.length)}</span>` + (folderSet.size? `<span>📁 ${t('foldersWord')(folderSet.size)}</span>`:'') + `<span>💾 ${t('totalSize')}: ${fmtSize(totalSize)}</span>`;
 }
@@ -836,19 +1164,21 @@ function renderSummaryBar(){
 async function handleZipFile(file){
   statusUnzip.textContent=t('scanning'); statusUnzip.className='status';
   treeWrap.style.display='none'; treeWrap.innerHTML=''; selRow.style.display='none';
-  unzipPassFld.style.display='none'; unzipNameFld.style.display='none';
+  unzipPassFld.style.display='none'; unzipNameFld.style.display='none'; unzipNewPassFld.style.display='none'; unzipAddBox.style.display='none';
   btnExtract.style.display='none'; btnDlAuto.style.display='none'; btnExtractZip.style.display='none'; sumBar.style.display='none';
   try{
     const reader = new zip.ZipReader(new zip.BlobReader(file));
-    currentEntries = (await reader.getEntries()).filter(e=>!e.directory).map(e=>({entry:e, selected:true, done:false, url:null, blob:null}));
+    currentEntries = (await reader.getEntries()).filter(e=>!e.directory).map(e=>({entry:e, path:e.filename, selected:true, done:false, url:null, blob:null}));
     if(!currentEntries.length) throw new Error(t('noFiles'));
-    unzipPassFld.style.display = currentEntries.some(x=>x.entry.encrypted)? 'block':'none';
+    unzipPassFld.style.display = currentEntries.some(x=>x.entry && x.entry.encrypted)? 'block':'none';
     unzipZipName.value = file.name.replace(/\.zip$/i, '') || 'Extracted';
     renderSummaryBar();
     renderTree();
     treeWrap.style.display='block';
     selRow.style.display='flex';
+    unzipAddBox.style.display='block';
     unzipNameFld.style.display='block';
+    unzipNewPassFld.style.display='block';
     btnExtract.style.display='flex'; btnDlAuto.style.display='flex'; btnExtractZip.style.display='flex';
     statusUnzip.textContent=t('foundN')(currentEntries.length); statusUnzip.className='status ok';
     updateSelCount();
@@ -871,7 +1201,7 @@ btnSelAll.addEventListener('click',()=>{
 function buildTree(){
   const root = {folders:{}, files:[]};
   currentEntries.forEach((row,idx)=>{
-    const parts = row.entry.filename.split('/').filter(Boolean);
+    const parts = row.path.split('/').filter(Boolean);
     const name = parts.pop();
     let node = root;
     for(const p of parts){
@@ -894,11 +1224,11 @@ function getTreeOrderedEntries(){
 async function downloadSingleRow(row){
   try{
     const blob = await ensureBlob(row);
-    const fname = row.entry.filename.split('/').pop();
+    const fname = row.path.split('/').pop();
     triggerDownload(blob, fname);
     renderTree();
   }catch(e){
-    const wrongPass = row.entry.encrypted;
+    const wrongPass = row.entry && row.entry.encrypted;
     statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
     statusUnzip.className='status err';
   }
@@ -910,10 +1240,10 @@ function fileRow(idx){
   cb.addEventListener('change',()=>{row.selected=cb.checked; updateSelCount();});
   li.appendChild(cb);
   const nm=document.createElement('span'); nm.className='nm'; nm.title=t('previewTt');
-  nm.textContent=(fileIcon(row.entry.filename)+' '+row.entry.filename.split('/').pop());
+  nm.textContent=(fileIcon(row.path)+' '+row.path.split('/').pop());
   nm.addEventListener('click',()=>openPreview(row));
   li.appendChild(nm);
-  const sz=document.createElement('span'); sz.className='sz'; sz.textContent=fmtSize((row.blob? row.blob.size : row.entry.uncompressedSize)||0); li.appendChild(sz);
+  const sz=document.createElement('span'); sz.className='sz'; sz.textContent=fmtSize((row.blob? row.blob.size : (row.entry? row.entry.uncompressedSize:0))||0); li.appendChild(sz);
   const pv=document.createElement('button'); pv.className='ico-btn'; pv.type='button'; pv.textContent='👁️'; pv.title=t('previewTt');
   pv.addEventListener('click',()=>openPreview(row));
   li.appendChild(pv);
@@ -921,7 +1251,7 @@ function fileRow(idx){
   dlBtn.addEventListener('click',()=>downloadSingleRow(row));
   li.appendChild(dlBtn);
   if(row.done && row.url){
-    const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.entry.filename.split('/').pop(); a.textContent='✓ '+t('dlTxt');
+    const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.path.split('/').pop(); a.textContent='✓ '+t('dlTxt');
     li.appendChild(a);
   }
   return li;
@@ -977,7 +1307,7 @@ btnExtract.addEventListener('click', async ()=>{
       progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
     });
     results.forEach(({row,blob})=>{ if(!row.url) row.url=URL.createObjectURL(blob); row.done=true; okCount++; });
-  }catch(e){ wrongPass = toDo.some(r=>r.entry.encrypted); }
+  }catch(e){ wrongPass = toDo.some(r=>r.entry && r.entry.encrypted); }
   renderTree();
   setLoading(btnExtract,btnExtractTxt,false,'btnExtract');
   if(wrongPass && okCount===0){ statusUnzip.textContent=t('wrongPass'); statusUnzip.className='status err'; }
@@ -1003,14 +1333,14 @@ btnDlAuto.addEventListener('click', async ()=>{
       if(!row.url) row.url=URL.createObjectURL(blob);
       row.done=true;
       progUnzipBar.style.width=(((i+1)/results.length)*100).toFixed(0)+'%';
-      progUnzipLbl.textContent=`⬇️ ${i+1}/${results.length} — ${row.entry.filename}`;
-      const a=document.createElement('a'); a.href=row.url; a.download=row.entry.filename.split('/').pop();
+      progUnzipLbl.textContent=`⬇️ ${i+1}/${results.length} — ${row.path}`;
+      const a=document.createElement('a'); a.href=row.url; a.download=row.path.split('/').pop();
       document.body.appendChild(a); a.click(); a.remove();
       okCount++;
       renderTree();
       await new Promise(r=>setTimeout(r,350));
     }
-  }catch(e){ wrongPass = toDo.some(r=>r.entry.encrypted); }
+  }catch(e){ wrongPass = toDo.some(r=>r.entry && r.entry.encrypted); }
   renderTree();
   setLoading(btnDlAuto,btnDlAutoTxt,false,'btnDlAuto');
   if(wrongPass && okCount===0){ statusUnzip.textContent=t('wrongPass'); statusUnzip.className='status err'; }
@@ -1022,6 +1352,7 @@ btnExtractZip.addEventListener('click', async ()=>{
   const toDo = getTreeOrderedEntries().filter(x=>x.selected);
   if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
   const pass = document.getElementById('unzipPass').value;
+  const newPass = unzipNewPass.value;
   setLoading(btnExtractZip,btnExtractZipTxt,true,'btnZipping');
   progUnzip.classList.add('show'); progUnzipBar.style.width='0%'; progUnzipLbl.textContent='0%';
   try{
@@ -1030,8 +1361,8 @@ btnExtractZip.addEventListener('click', async ()=>{
       progUnzipBar.style.width=overall.toFixed(0)+'%';
       progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
     });
-    const entries = results.map(({row,blob})=>({path:row.entry.filename, blob}));
-    const blob = await buildZipBlob(entries, null, (i,total,done,all)=>{
+    const entries = results.map(({row,blob})=>({path:row.path, blob}));
+    const blob = await buildZipBlob(entries, newPass||null, (i,total,done,all)=>{
       const overall = 50 + ((i + (all? done/all:0)) / total) * 50;
       progUnzipBar.style.width=overall.toFixed(0)+'%';
       progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
@@ -1040,10 +1371,10 @@ btnExtractZip.addEventListener('click', async ()=>{
     if(!zName.toLowerCase().endsWith('.zip')) zName += '.zip';
     triggerDownload(blob, zName);
     progUnzipBar.style.width='100%'; progUnzipLbl.textContent='100%';
-    statusUnzip.textContent=t('rezippedOk'); statusUnzip.className='status ok';
+    statusUnzip.textContent = newPass ? t('okZipEnc') : t('rezippedOk'); statusUnzip.className='status ok';
     confetti(btnExtractZip);
   }catch(e){
-    const wrongPass = toDo.some(r=>r.entry.encrypted);
+    const wrongPass = toDo.some(r=>r.entry && r.entry.encrypted);
     statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
     statusUnzip.className='status err';
   }
