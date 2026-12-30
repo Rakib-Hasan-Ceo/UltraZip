@@ -112,9 +112,10 @@ details.composer[open] summary .chev{ transform:rotate(90deg); }
 }
 .composer-body textarea{
   width:100%; min-height:150px; background:rgba(0,0,0,.18); border:1px solid var(--card-brd); border-radius:10px;
-  padding:10px 11px; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12.5px; resize:none;
+  padding:10px 11px; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12.5px; resize:vertical;
 }
-.composer-meta{ display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin:6px 0 10px; font-family:'JetBrains Mono',monospace; }
+.composer-meta{ display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin:6px 0 8px; font-family:'JetBrains Mono',monospace; }
+.composer-tools{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:10px; }
 .btn.small{ margin-top:0; padding:10px; font-size:13.5px; }
 
 ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; }
@@ -220,12 +221,27 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
   display:flex; align-items:center; gap:10px; padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top,0px));
   border-bottom:1px solid var(--card-brd); background:var(--card); backdrop-filter:blur(16px);
 }
-.pvBack{ border:0; background:linear-gradient(135deg,var(--gold),var(--emerald)); color:var(--ink); width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:17px; font-weight:800; flex-shrink:0; box-shadow:0 6px 16px -6px rgba(242,184,75,.6); transition:transform .15s,box-shadow .15s; display:flex; align-items:center; justify-content:center; }
+.pvBack{ border:0; background:linear-gradient(135deg,var(--gold),var(--emerald)); color:var(--ink); width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:18px; font-weight:800; flex-shrink:0; box-shadow:0 6px 16px -6px rgba(242,184,75,.6); transition:transform .15s,box-shadow .15s; display:flex; align-items:center; justify-content:center; padding:0; }
+.pvBack svg{ display:block; }
 .pvBack:hover{ transform:translateX(-2px) scale(1.06); box-shadow:0 8px 20px -6px rgba(242,184,75,.75); }
 .pvBack:active{ transform:scale(.92); }
 .pvTitle{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; font-size:14px; }
 .pvAction{ border:0; background:linear-gradient(135deg,var(--gold),var(--goldD)); color:var(--ink); font-weight:800; font-size:12.5px; padding:8px 14px; border-radius:10px; cursor:pointer; flex-shrink:0; }
 .pvAction:disabled{ opacity:.4; cursor:not-allowed; }
+.pvTools{
+  display:none; align-items:center; gap:7px; padding:8px 16px; flex-wrap:wrap;
+  border-bottom:1px solid var(--card-brd); background:var(--card); backdrop-filter:blur(12px); flex-shrink:0;
+}
+.pvToolBtn{
+  border:1px solid var(--card-brd); background:rgba(128,128,128,.12); color:var(--text);
+  font:inherit; font-size:12px; font-weight:700; padding:6px 11px; border-radius:9px; cursor:pointer;
+  transition:background .15s, transform .12s; touch-action:manipulation;
+}
+.pvToolBtn:hover{ background:rgba(242,184,75,.2); }
+.pvToolBtn:active{ transform:scale(.95); }
+.pvToolBtn.danger{ color:var(--ruby); border-color:rgba(239,90,90,.35); }
+.pvToolBtn.danger:hover{ background:rgba(239,90,90,.16); }
+.pvMeta{ margin-inline-start:auto; font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
 .pvBody{ flex:1; overflow:auto; padding:18px; display:flex; align-items:flex-start; justify-content:center; }
 .pvImg,.pvMedia{ max-width:100%; max-height:78vh; border-radius:12px; margin:auto; }
 .pvFrame{ width:100%; height:78vh; border:0; border-radius:12px; background:#fff; }
@@ -284,6 +300,11 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
           <input type="text" id="composerName" data-i18n-ph="composerNamePh" placeholder="ফাইলের নাম (যেমন: script.php)">
           <textarea id="composerContent" data-i18n-ph="composerContentPh" placeholder="এখানে কোড বা টেক্সট লিখুন/পেস্ট করুন..."></textarea>
           <div class="composer-meta"><span id="composerSize">0 B</span><span data-i18n="composerUnlimited">যত খুশি যোগ করা যাবে</span></div>
+          <div class="composer-tools">
+            <button type="button" class="pvToolBtn" id="btnCompPaste" data-i18n="pasteBtn">📋 পেস্ট</button>
+            <button type="button" class="pvToolBtn danger" id="btnCompClear" data-i18n="clearBtn">🗑️ সব মুছুন</button>
+            <span class="pvMeta" id="composerMsg"></span>
+          </div>
           <button class="btn small blue" id="btnAddComposed" type="button" data-i18n="composerAdd">➕ এই ফাইলটা যোগ করুন</button>
         </div>
       </details>
@@ -353,10 +374,16 @@ label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 
 <div id="previewPage">
   <div class="pvHead">
-    <button class="pvBack" id="pvBack">←</button>
+    <button class="pvBack" id="pvBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
     <span class="pvTitle" id="pvName"></span>
     <span class="pvSavedTag" id="pvSavedTag" data-i18n="savedTag">সেভ হয়েছে ✓</span>
     <button class="pvAction" id="pvSave" style="display:none;" data-i18n="saveBtn">💾 সেভ করুন</button>
+  </div>
+  <div class="pvTools" id="pvTools">
+    <button type="button" class="pvToolBtn" id="pvPasteBtn" data-i18n="pasteBtn">📋 পেস্ট</button>
+    <button type="button" class="pvToolBtn" id="pvCopyBtn" data-i18n="copyBtn">📄 কপি</button>
+    <button type="button" class="pvToolBtn danger" id="pvClearBtn" data-i18n="clearBtn">🗑️ সব মুছুন</button>
+    <span class="pvMeta" id="pvMeta"></span>
   </div>
   <div class="pvBody" id="pvBody"></div>
 </div>
@@ -396,7 +423,10 @@ const STR = {
     filesWord:n=>`${n} টি ফাইল`, foldersWord:n=>`${n} টি ফোল্ডার`, totalSize:"মোট সাইজ",
     previewTt:"প্রিভিউ", previewLoading:"⏳ লোড হচ্ছে...", previewTooBig:"ফাইলটি অনেক বড়, প্রিভিউ দেখানো যাচ্ছে না — ডাউনলোড করুন।",
     previewUnsupported:"এই ফাইল টাইপের প্রিভিউ সাপোর্ট করে না — ডাউনলোড করে দেখুন।",
-    saveBtn:"💾 সেভ করুন", savedTag:"সেভ হয়েছে ✓" },
+    saveBtn:"💾 সেভ করুন", savedTag:"সেভ হয়েছে ✓",
+    pasteBtn:"📋 পেস্ট", copyBtn:"📄 কপি", clearBtn:"🗑️ সব মুছুন",
+    copiedTag:"কপি হয়েছে ✓", pastedTag:"পেস্ট হয়েছে ✓",
+    pasteErr:"বক্সে চেপে ধরে Paste করুন" },
   en:{ title:"ZIP Tool", subtitle:"Create password-protected ZIPs and extract them, right in your browser",
     tabZip:"📤 Create ZIP", tabUnzip:"📂 Extract ZIP",
     dropFileTitle:"Choose files", dropFileSub:"Multiple files allowed",
@@ -427,7 +457,10 @@ const STR = {
     filesWord:n=>`${n} files`, foldersWord:n=>`${n} folders`, totalSize:"Total size",
     previewTt:"Preview", previewLoading:"⏳ Loading...", previewTooBig:"File is too large to preview — download it instead.",
     previewUnsupported:"Preview isn't supported for this file type — download it instead.",
-    saveBtn:"💾 Save", savedTag:"Saved ✓" }
+    saveBtn:"💾 Save", savedTag:"Saved ✓",
+    pasteBtn:"📋 Paste", copyBtn:"📄 Copy", clearBtn:"🗑️ Clear all",
+    copiedTag:"Copied ✓", pastedTag:"Pasted ✓",
+    pasteErr:"Tap & hold inside the box to Paste" }
 };
 let lang='bn';
 try{ lang = localStorage.getItem('ziptool-lang') || 'bn'; }catch(e){}
@@ -540,20 +573,51 @@ function confetti(originEl){
   }
 }
 
+// ---------- clipboard helpers ----------
+async function pasteIntoTextarea(ta, msgEl){
+  try{
+    const txt = await navigator.clipboard.readText();
+    const s = ta.selectionStart ?? ta.value.length;
+    const e = ta.selectionEnd ?? ta.value.length;
+    ta.value = ta.value.slice(0, s) + txt + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + txt.length;
+    ta.focus();
+    ta.dispatchEvent(new Event('input'));
+    if(msgEl){ msgEl.textContent = t('pastedTag'); setTimeout(()=>{ if(msgEl.textContent===t('pastedTag')) msgEl.textContent=''; }, 1600); }
+  }catch(err){
+    ta.focus();
+    if(msgEl){ msgEl.textContent = t('pasteErr'); setTimeout(()=>{ if(msgEl.textContent===t('pasteErr')) msgEl.textContent=''; }, 2400); }
+  }
+}
+function clearTextarea(ta){
+  ta.value = '';
+  ta.focus();
+  ta.dispatchEvent(new Event('input'));
+}
+
 // ---------- full-page preview (hash routed) ----------
 const previewPage=document.getElementById('previewPage'), mainView=document.getElementById('mainView');
 const pvName=document.getElementById('pvName'), pvBody=document.getElementById('pvBody');
 const pvBack=document.getElementById('pvBack'), pvSave=document.getElementById('pvSave'), pvSavedTag=document.getElementById('pvSavedTag');
+const pvTools=document.getElementById('pvTools'), pvPasteBtn=document.getElementById('pvPasteBtn'), pvCopyBtn=document.getElementById('pvCopyBtn'), pvClearBtn=document.getElementById('pvClearBtn'), pvMeta=document.getElementById('pvMeta');
 let pvObjectUrl=null, activeRow=null;
 
 function showPreviewPage(){ mainView.style.display='none'; previewPage.style.display='flex'; }
 function hidePreviewPage(){
   mainView.style.display=''; previewPage.style.display='none';
   if(pvObjectUrl){ URL.revokeObjectURL(pvObjectUrl); pvObjectUrl=null; }
-  pvBody.innerHTML=''; pvSave.style.display='none'; activeRow=null;
+  pvBody.innerHTML=''; pvSave.style.display='none'; pvTools.style.display='none'; pvMeta.textContent=''; activeRow=null;
 }
 window.addEventListener('hashchange', ()=>{ if(location.hash==='#preview') showPreviewPage(); else hidePreviewPage(); });
 pvBack.addEventListener('click',()=>{ if(location.hash==='#preview') location.hash=''; else hidePreviewPage(); });
+
+function updatePvMeta(){
+  const ta = pvBody.querySelector('.pvEditor');
+  if(!ta){ pvMeta.textContent=''; return; }
+  const bytes = new Blob([ta.value]).size;
+  const lines = ta.value ? ta.value.split('\n').length : 0;
+  pvMeta.textContent = `${fmtSize(bytes)} • ${lines} ln`;
+}
 
 async function ensureBlob(row){
   if(row.blob) return row.blob;
@@ -569,7 +633,7 @@ function pvEditorKeydown(e){
 async function openPreview(row){
   activeRow = row;
   pvName.textContent = row.entry.filename.split('/').pop();
-  pvSave.style.display='none'; pvSavedTag.classList.remove('show');
+  pvSave.style.display='none'; pvTools.style.display='none'; pvSavedTag.classList.remove('show');
   pvBody.innerHTML = `<div class="pvMsg">${t('previewLoading')}</div>`;
   if(location.hash!=='#preview') location.hash='preview'; else showPreviewPage();
   try{
@@ -586,14 +650,17 @@ async function openPreview(row){
       else if(kind==='audio'){ const el=document.createElement('audio'); el.src=pvObjectUrl; el.controls=true; el.style.width='100%'; pvBody.appendChild(el); }
       else { const el=document.createElement('iframe'); el.src=pvObjectUrl; el.className='pvFrame'; pvBody.appendChild(el); }
     } else if(kind==='text'){
-      if(blob.size > 2*1024*1024){
+      if(blob.size > 5*1024*1024){
         pvBody.innerHTML = `<p class="pvMsg">${t('previewTooBig')}</p>`;
       } else {
         const txt = await blob.text();
         const ta=document.createElement('textarea'); ta.className='pvEditor'; ta.value=txt; ta.spellcheck=false;
         ta.addEventListener('keydown', pvEditorKeydown);
+        ta.addEventListener('input', updatePvMeta);
         pvBody.appendChild(ta);
         pvSave.style.display='inline-flex';
+        pvTools.style.display='flex';
+        updatePvMeta();
       }
     } else {
       pvBody.innerHTML = `<p class="pvMsg">${t('previewUnsupported')}</p>`;
@@ -603,6 +670,27 @@ async function openPreview(row){
     pvBody.innerHTML = `<p class="pvMsg err">${wrongPass? t('wrongPass') : t('errGeneric')+e.message}</p>`;
   }
 }
+pvPasteBtn.addEventListener('click',()=>{
+  const ta = pvBody.querySelector('.pvEditor');
+  if(ta) pasteIntoTextarea(ta, pvMeta);
+});
+pvCopyBtn.addEventListener('click', async ()=>{
+  const ta = pvBody.querySelector('.pvEditor');
+  if(!ta) return;
+  try{
+    await navigator.clipboard.writeText(ta.value);
+    const old = pvCopyBtn.textContent;
+    pvCopyBtn.textContent = t('copiedTag');
+    setTimeout(()=>{ pvCopyBtn.textContent = t('copyBtn'); }, 1400);
+  }catch(e){
+    ta.select();
+    try{ document.execCommand('copy'); }catch(_){}
+  }
+});
+pvClearBtn.addEventListener('click',()=>{
+  const ta = pvBody.querySelector('.pvEditor');
+  if(ta) clearTextarea(ta);
+});
 pvSave.addEventListener('click',()=>{
   const ta = pvBody.querySelector('.pvEditor');
   if(!ta || !activeRow) return;
@@ -618,9 +706,12 @@ pvSave.addEventListener('click',()=>{
 // ---------- FILE COMPOSER ----------
 const composerName=document.getElementById('composerName'), composerContent=document.getElementById('composerContent');
 const composerSize=document.getElementById('composerSize'), btnAddComposed=document.getElementById('btnAddComposed');
+const btnCompPaste=document.getElementById('btnCompPaste'), btnCompClear=document.getElementById('btnCompClear'), composerMsg=document.getElementById('composerMsg');
 composerContent.addEventListener('input',()=>{
   composerSize.textContent = fmtSize(new Blob([composerContent.value]).size);
 });
+btnCompPaste.addEventListener('click',()=>pasteIntoTextarea(composerContent, composerMsg));
+btnCompClear.addEventListener('click',()=>clearTextarea(composerContent));
 btnAddComposed.addEventListener('click',()=>{
   const name=composerName.value.trim();
   if(!name){ composerSize.textContent=t('composerNeedName'); return; }
