@@ -4,33 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>জিপ টুল — ZIP তৈরি ও আনজিপ করুন</title>
-<meta name="claude:search" content="একটি ব্রাউজার-ভিত্তিক ZIP ফাইল টুল। পাসওয়ার্ড-সুরক্ষিত (AES-256) ZIP তৈরি করা যায়, পুরো ফোল্ডার আপলোড করা যায় (সাবফোল্ডার কাঠামো বজায় থাকে), প্রসেসিংয়ের সময় প্রোগ্রেস বার দেখায়, এবং একটি .zip ফাইল থেকে চেকবক্স দিয়ে নির্দিষ্ট ফাইল বেছে এক্সট্র্যাক্ট করা যায়। বাংলা ও ইংরেজি দুই ভাষায় টগল করা যায়। গাঢ় থিম, দুটি ট্যাব। কোনো সার্ভার বা আপলোড ছাড়াই সম্পূর্ণ লোকালি কাজ করে।">
+<meta name="claude:search" content="একটি ব্রাউজার-ভিত্তিক ZIP ফাইল টুল, সোনালি-পান্না-নীলকান্তমণি রঙের প্রিমিয়াম অ্যানিমেটেড ডিজাইনে। পাসওয়ার্ড-সুরক্ষিত (AES-256) ZIP তৈরি করা যায়, ফোল্ডার আপলোড করা যায়, নাম ও কোড লিখে নতুন ফাইল বানানো যায়। আনজিপের পর প্রতিটা ফাইল একটা আলাদা পূর্ণ-পেজ ভিউতে (ব্যাক বাটন সহ) খোলে, যেখানে ছবি/ভিডিও/অডিও/পিডিএফ প্রিভিউ হয় এবং কোড/টেক্সট ফাইল সরাসরি এডিট করে সেভ করা যায়। ভাষা বদলাতে একটা স্লাইডিং টগল-সুইচ আছে (বাংলা/English)। ফোল্ডার-কাঠামো ট্রি-ভিউতে দেখায়, নির্বাচিত ফাইল এক্সট্র্যাক্ট বা ফোল্ডার-কাঠামো অক্ষত রেখে নতুন ZIP হিসেবে বাল্ক ডাউনলোড করা যায়। সফল হলে কনফেটি অ্যানিমেশন। সম্পূর্ণ লোকালি কাজ করে।">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2213%22>🗜️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.29/dist/zip-no-worker.min.js"></script>
 <style>
 :root{
-  --bg:#13151a; --bg2:#1b1e25; --card:#1e2128; --border:#2a2e38;
-  --text:#edeff3; --muted:#99a0ad; --accent:#e3a23c; --accent-ink:#1a1206;
-  --teal:#3fc1ac; --red:#e36868; --lock:#9b7ce8;
-  --radius:16px; --shadow:0 10px 30px -12px rgba(0,0,0,.45);
-  color-scheme: dark;
+  --gold:#f2b84b; --goldD:#c9871f; --emerald:#1fb880; --sapphire:#3f8cff; --ruby:#ef5a5a;
+  --bg:#080b12; --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.1);
+  --text:#f3efe4; --muted:#9aa3ad; --ink:#1a1206;
+  --radius:18px; color-scheme: dark;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#f6f4ef; --bg2:#ffffff; --card:#ffffff; --border:#e4e0d6;
-    --text:#211d16; --muted:#6b6457; --accent:#b5742a; --accent-ink:#fff8ec;
-    --teal:#117a66; --red:#b23c3c; --lock:#6a4bbf;
-    --shadow:0 10px 30px -14px rgba(0,0,0,.18);
-    color-scheme: light;
+    --bg:#f8f4e9; --card:rgba(255,255,255,.68); --card-brd:rgba(120,80,20,.14);
+    --text:#241d12; --muted:#786b4e; color-scheme: light;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#13151a; --bg2:#1b1e25; --card:#1e2128; --border:#2a2e38;
-  --text:#edeff3; --muted:#99a0ad; --accent:#e3a23c; --accent-ink:#1a1206;
-  --teal:#3fc1ac; --red:#e36868; --lock:#9b7ce8; color-scheme: dark;
+  --bg:#080b12; --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.1);
+  --text:#f3efe4; --muted:#9aa3ad; color-scheme: dark;
 }
 *{box-sizing:border-box;}
 html,body{height:100%;}
@@ -39,96 +34,220 @@ body{
   font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
   min-height:100%; display:flex; justify-content:center;
+  position:relative; overflow-x:hidden;
 }
-.wrap{ width:100%; max-width:560px; padding:30px 18px 60px; }
-header{ position:relative; text-align:center; margin-bottom:22px; }
-header .mark{ font-size:36px; display:block; margin-bottom:8px; }
-h1{ font-size:21px; font-weight:700; margin:0 0 4px; letter-spacing:.2px; }
+.blobs{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.blob{ position:absolute; border-radius:50%; filter:blur(75px); opacity:.42; }
+@media (prefers-color-scheme: light){ .blob{ opacity:.22; } }
+.b1{ width:360px; height:360px; top:-80px; left:-60px; background:var(--gold); animation:float1 19s ease-in-out infinite alternate; }
+.b2{ width:300px; height:300px; top:30%; right:-90px; background:var(--emerald); animation:float2 23s ease-in-out infinite alternate; }
+.b3{ width:340px; height:340px; bottom:-100px; left:20%; background:var(--sapphire); animation:float3 17s ease-in-out infinite alternate; }
+.b4{ width:220px; height:220px; bottom:10%; right:10%; background:var(--goldD); opacity:.3; animation:float2 25s ease-in-out infinite alternate-reverse; }
+@keyframes float1{ to{ transform:translate(40px,60px) scale(1.15); } }
+@keyframes float2{ to{ transform:translate(-50px,40px) scale(1.1); } }
+@keyframes float3{ to{ transform:translate(30px,-50px) scale(1.2); } }
+
+.wrap{ width:100%; max-width:580px; padding:30px 18px 60px; position:relative; }
+header{ position:relative; text-align:center; margin-bottom:24px; }
+header .mark{ font-size:40px; display:block; margin-bottom:8px; animation:bob 3.2s ease-in-out infinite; }
+@keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-8px) rotate(3deg); } }
+h1{
+  font-size:23px; font-weight:800; margin:0 0 5px; letter-spacing:.2px;
+  background:linear-gradient(90deg,var(--gold),var(--emerald),var(--sapphire));
+  background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:shine 6s linear infinite;
+}
+@keyframes shine{ to{ background-position:200% center; } }
 header p{ margin:0; color:var(--muted); font-size:14px; }
-#langBtn{
-  position:absolute; top:0; right:0; border:1px solid var(--border); background:var(--bg2);
-  color:var(--text); font:inherit; font-weight:700; font-size:12.5px; padding:7px 12px;
-  border-radius:20px; cursor:pointer;
+
+.langSwitch{
+  position:absolute; top:0; right:0; display:flex; background:var(--card); backdrop-filter:blur(10px);
+  border:1px solid var(--card-brd); border-radius:999px; padding:3px; width:104px; height:32px;
 }
+.langThumb{
+  position:absolute; top:3px; left:3px; width:calc(50% - 3px); height:calc(100% - 6px);
+  border-radius:999px; background:linear-gradient(135deg,var(--gold),var(--emerald));
+  transition:transform .28s cubic-bezier(.4,0,.2,1); z-index:1;
+}
+.langThumb.right{ transform:translateX(100%); }
+.langOpt{
+  position:relative; z-index:2; flex:1; border:0; background:transparent; font:inherit;
+  font-weight:700; font-size:12px; cursor:pointer; color:var(--muted); border-radius:999px;
+}
+.langOpt.active{ color:var(--ink); }
 
-.tabs{ display:flex; gap:8px; background:var(--bg2); border:1px solid var(--border); border-radius:13px; padding:5px; margin-bottom:18px; }
-.tab{ flex:1; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:600; font-size:14.5px; padding:10px 8px; border-radius:9px; cursor:pointer; transition:background .15s,color .15s; }
-.tab.active{ background:var(--accent); color:var(--accent-ink); }
+.tabs{ display:flex; gap:8px; background:var(--card); backdrop-filter:blur(14px); border:1px solid var(--card-brd); border-radius:16px; padding:5px; margin-bottom:18px; }
+.tab{ flex:1; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:700; font-size:14.5px; padding:10px 8px; border-radius:12px; cursor:pointer; transition:all .2s; }
+.tab.active{ background:linear-gradient(135deg,var(--gold),var(--emerald)); color:var(--ink); box-shadow:0 6px 18px -6px rgba(242,184,75,.5); }
 
-.card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
-.panel{ display:none; } .panel.active{ display:block; }
+.card{ background:var(--card); backdrop-filter:blur(20px) saturate(160%); border:1px solid var(--card-brd); border-radius:var(--radius); padding:20px; box-shadow:0 25px 60px -25px rgba(31,184,128,.3); }
+.panel{ display:none; } .panel.active{ display:block; animation:fadeIn .35s ease; }
+@keyframes fadeIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
 
 .droprow{ display:flex; gap:9px; }
 .drop{
-  flex:1; border:1.5px dashed var(--border); border-radius:12px; padding:22px 10px;
-  text-align:center; cursor:pointer; transition:border-color .15s,background .15s;
+  flex:1; border-radius:14px; padding:22px 10px; text-align:center; cursor:pointer;
+  background:rgba(255,255,255,.03); position:relative; overflow:hidden;
+  border:1.5px dashed rgba(242,184,75,.5); transition:border-color .2s,background .2s,transform .15s;
 }
-.drop:hover,.drop.drag{ border-color:var(--accent); background:rgba(227,162,60,.07); }
-.drop .ic{ font-size:24px; display:block; margin-bottom:6px; }
+.drop:hover{ transform:translateY(-2px); background:rgba(242,184,75,.08); }
+.drop.drag{ border-color:var(--emerald); background:rgba(31,184,128,.12); }
+.drop .ic{ font-size:25px; display:block; margin-bottom:6px; }
+.drop:hover .ic{ animation:wiggle .5s ease; }
+@keyframes wiggle{ 0%,100%{transform:rotate(0);} 25%{transform:rotate(-8deg);} 75%{transform:rotate(8deg);} }
 .drop strong{ font-size:13px; display:block; } .drop span{ display:block; color:var(--muted); font-size:11px; margin-top:3px; }
 input[type=file]{ display:none; }
 
-ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; max-height:280px; overflow-y:auto; }
-ul.files li{
-  display:flex; align-items:center; gap:9px; background:var(--bg2); border:1px solid var(--border);
-  border-radius:10px; padding:9px 11px; font-size:13.5px;
+details.composer{ margin-top:14px; border:1px solid var(--card-brd); border-radius:14px; background:rgba(255,255,255,.03); overflow:hidden; }
+details.composer summary{ list-style:none; cursor:pointer; padding:13px 14px; font-weight:700; font-size:13.5px; display:flex; align-items:center; gap:8px; }
+details.composer summary::-webkit-details-marker{ display:none; }
+details.composer summary .chev{ margin-inline-start:auto; color:var(--muted); font-size:12px; transition:transform .2s; }
+details.composer[open] summary .chev{ transform:rotate(90deg); }
+.composer-body{ padding:0 14px 14px; }
+.composer-body input[type=text]{
+  width:100%; background:rgba(0,0,0,.18); border:1px solid var(--card-brd); border-radius:10px;
+  padding:10px 11px; color:var(--text); font:inherit; font-size:14px; margin-bottom:8px;
 }
-ul.files li input[type=checkbox]{ width:17px; height:17px; flex-shrink:0; accent-color:var(--accent); }
+.composer-body textarea{
+  width:100%; min-height:150px; background:rgba(0,0,0,.18); border:1px solid var(--card-brd); border-radius:10px;
+  padding:10px 11px; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12.5px; resize:none;
+}
+.composer-meta{ display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin:6px 0 10px; font-family:'JetBrains Mono',monospace; }
+.btn.small{ margin-top:0; padding:10px; font-size:13.5px; }
+
+ul.files{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; }
+ul.files li{
+  display:flex; align-items:center; gap:9px; background:rgba(255,255,255,.03); border:1px solid var(--card-brd);
+  border-radius:12px; padding:9px 11px; font-size:13.5px; animation:fadeIn .25s ease;
+}
 ul.files li .ico{ flex-shrink:0; font-size:15px; }
 ul.files li .nm{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 ul.files li .sz{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; flex-shrink:0; }
-ul.files li button.rm{ border:0; background:transparent; color:var(--red); font-size:16px; cursor:pointer; line-height:1; flex-shrink:0; padding:2px 4px; }
-ul.files li a.dl{ border:0; background:transparent; color:var(--teal); font-weight:700; font-size:12.5px; cursor:pointer; flex-shrink:0; text-decoration:none; }
-ul.files li .mini{ width:14px; height:14px; border-radius:50%; border:2px solid var(--border); border-top-color:var(--accent); animation:sp .7s linear infinite; flex-shrink:0; }
+ul.files li button.rm{ border:0; background:transparent; color:var(--ruby); font-size:16px; cursor:pointer; line-height:1; flex-shrink:0; padding:2px 4px; }
+ul.files li a.dl{ border:0; background:transparent; color:var(--emerald); font-weight:700; font-size:12.5px; cursor:pointer; flex-shrink:0; text-decoration:none; }
 
+.treewrap{ margin-top:12px; max-height:340px; overflow-y:auto; border:1px solid var(--card-brd); border-radius:14px; padding:8px; background:rgba(0,0,0,.12); }
+.folder{ border:0; }
+.folder > summary{
+  list-style:none; cursor:pointer; padding:8px 8px; border-radius:9px; font-size:13px; font-weight:700;
+  display:flex; align-items:center; gap:7px; color:var(--text);
+}
+.folder > summary::-webkit-details-marker{ display:none; }
+.folder > summary .chev{ color:var(--sapphire); font-size:11px; transition:transform .2s; }
+.folder[open] > summary .chev{ transform:rotate(90deg); }
+.folder .kids{ margin-inline-start:16px; padding-inline-start:10px; border-inline-start:1.5px dashed rgba(242,184,75,.35); }
+.leaf-ul{ list-style:none; margin:4px 0 4px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.leaf-ul li{
+  display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.04); border:1px solid var(--card-brd);
+  border-radius:10px; padding:8px 10px; font-size:13px;
+}
+.leaf-ul li input[type=checkbox]{ width:16px; height:16px; flex-shrink:0; accent-color:var(--gold); }
+ul.files li input[type=checkbox]{ width:16px; height:16px; flex-shrink:0; accent-color:var(--gold); }
+.leaf-ul li .nm{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+.leaf-ul li .sz{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px; flex-shrink:0; }
+.leaf-ul li a.dl{ color:var(--emerald); font-weight:700; font-size:12px; flex-shrink:0; text-decoration:none; }
+.ico-btn{ border:0; background:rgba(255,255,255,.07); color:var(--text); width:26px; height:26px; border-radius:8px; cursor:pointer; font-size:12.5px; flex-shrink:0; transition:background .15s,transform .15s; }
+.ico-btn:hover{ background:rgba(31,184,128,.3); transform:scale(1.08); }
+
+.summarybar{ display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; flex-wrap:wrap; }
 .selrow{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:12.5px; color:var(--muted); }
-.selrow button{ border:0; background:transparent; color:var(--accent); font-weight:700; cursor:pointer; font-size:12.5px; }
+.selrow button{ border:0; background:transparent; color:var(--gold); font-weight:700; cursor:pointer; font-size:12.5px; }
 
 label.fld{ display:block; margin-top:16px; }
 label.fld span{ display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
 label.fld input{
-  width:100%; background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+  width:100%; background:rgba(0,0,0,.18); border:1px solid var(--card-brd); border-radius:12px;
   padding:11px 12px; color:var(--text); font:inherit; font-size:14.5px;
 }
-label.fld input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+label.fld input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
 .pwdrow{ display:flex; gap:8px; align-items:stretch; }
 .pwdrow input{ flex:1; }
 .pwdrow button{
-  flex-shrink:0; width:44px; border:1px solid var(--border); background:var(--bg2); border-radius:10px;
+  flex-shrink:0; width:44px; border:1px solid var(--card-brd); background:rgba(0,0,0,.18); border-radius:12px;
   color:var(--muted); font-size:16px; cursor:pointer;
 }
-.pwhint{ display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11.5px; color:var(--lock); font-weight:600; }
+.pwhint{ display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11.5px; color:var(--sapphire); font-weight:700; }
 
 .btn{
-  margin-top:18px; width:100%; border:0; border-radius:11px; padding:13px; font:inherit;
-  font-weight:700; font-size:15px; cursor:pointer; background:var(--accent); color:var(--accent-ink);
+  margin-top:18px; width:100%; border:0; border-radius:14px; padding:14px; font:inherit;
+  font-weight:800; font-size:15px; cursor:pointer; color:var(--ink);
+  background:linear-gradient(135deg,var(--gold),var(--goldD)); background-size:160% 160%;
+  box-shadow:0 10px 28px -10px rgba(242,184,75,.55);
   display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .15s, box-shadow .15s, background-position .4s;
 }
-.btn:disabled{ opacity:.45; cursor:not-allowed; }
-.btn.ghost{ background:transparent; border:1px solid var(--border); color:var(--text); margin-top:10px; }
-.btn.lockbtn{ background:var(--lock); color:#fff; }
-.spin{ width:14px; height:14px; border-radius:50%; border:2px solid rgba(0,0,0,.25); border-top-color:currentColor; animation:sp .7s linear infinite; display:none; }
+.btn:hover:not(:disabled){ background-position:100% 0; transform:translateY(-2px); box-shadow:0 14px 32px -10px rgba(242,184,75,.7); }
+.btn:active:not(:disabled){ transform:translateY(0) scale(.98); }
+.btn:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; }
+.btn.ghost{ background:rgba(255,255,255,.05); color:var(--text); border:1px solid var(--card-brd); box-shadow:none; }
+.btn.ghost:hover:not(:disabled){ background:rgba(255,255,255,.1); box-shadow:none; }
+.btn.lockbtn{ background:linear-gradient(135deg,var(--sapphire),var(--emerald)); color:#fff; box-shadow:0 10px 28px -10px rgba(63,140,255,.5); }
+.btn.blue{ background:linear-gradient(135deg,var(--sapphire),var(--emerald)); color:#fff; box-shadow:0 8px 20px -8px rgba(63,140,255,.5); }
+.spin{ width:14px; height:14px; border-radius:50%; border:2px solid rgba(0,0,0,.3); border-top-color:var(--ink); animation:sp .7s linear infinite; display:none; }
+.btn.ghost .spin, .btn.lockbtn .spin, .btn.blue .spin{ border-color:rgba(255,255,255,.35); border-top-color:#fff; }
 .btn.loading .spin{ display:inline-block; }
 @keyframes sp{ to{ transform:rotate(360deg); } }
 
 .prog{ margin-top:12px; display:none; }
-.prog.show{ display:block; }
-.prog .bar{ height:8px; border-radius:999px; background:var(--bg2); border:1px solid var(--border); overflow:hidden; }
-.prog .bar i{ display:block; height:100%; width:0%; background:var(--accent); transition:width .15s; }
+.prog.show{ display:block; animation:fadeIn .2s ease; }
+.prog .bar{ height:9px; border-radius:999px; background:rgba(0,0,0,.25); border:1px solid var(--card-brd); overflow:hidden; }
+.prog .bar i{
+  display:block; height:100%; width:0%; border-radius:999px; transition:width .2s;
+  background:linear-gradient(90deg,var(--gold),var(--emerald),var(--sapphire),var(--gold));
+  background-size:300% 100%; animation:shimmer 1.4s linear infinite;
+}
+@keyframes shimmer{ to{ background-position:-300% 0; } }
 .prog .lbl{ font-size:11.5px; color:var(--muted); margin-top:5px; font-family:'JetBrains Mono',monospace; }
 
 .note{ margin-top:14px; font-size:12px; color:var(--muted); line-height:1.65; }
-.status{ margin-top:12px; font-size:13px; font-weight:600; min-height:18px; }
-.status.ok{ color:var(--teal); } .status.err{ color:var(--red); }
+.status{ margin-top:12px; font-size:13px; font-weight:700; min-height:18px; }
+.status.ok{ color:var(--emerald); animation:pop .35s ease; } .status.err{ color:var(--ruby); animation:pop .35s ease; }
+@keyframes pop{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
 .empty{ text-align:center; color:var(--muted); font-size:13px; padding:18px 0 4px; }
-.lockbox{ margin-top:16px; border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--bg2); }
-.lockbox .ttl{ font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+
+.confetti-piece{ position:fixed; width:7px; height:7px; border-radius:2px; z-index:80; pointer-events:none; animation:confettiFly .75s ease-out forwards; }
+@keyframes confettiFly{ to{ transform:translate(var(--dx),var(--dy)) rotate(360deg); opacity:0; } }
+
+/* ---- full page preview ---- */
+#previewPage{
+  display:none; position:fixed; inset:0; z-index:70; background:var(--bg);
+  flex-direction:column; animation:pageIn .25s ease;
+}
+@keyframes pageIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+.pvHead{
+  display:flex; align-items:center; gap:10px; padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top,0px));
+  border-bottom:1px solid var(--card-brd); background:var(--card); backdrop-filter:blur(16px);
+}
+.pvBack{ border:0; background:linear-gradient(135deg,var(--gold),var(--emerald)); color:var(--ink); width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:17px; font-weight:800; flex-shrink:0; box-shadow:0 6px 16px -6px rgba(242,184,75,.6); transition:transform .15s,box-shadow .15s; display:flex; align-items:center; justify-content:center; }
+.pvBack:hover{ transform:translateX(-2px) scale(1.06); box-shadow:0 8px 20px -6px rgba(242,184,75,.75); }
+.pvBack:active{ transform:scale(.92); }
+.pvTitle{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; font-size:14px; }
+.pvAction{ border:0; background:linear-gradient(135deg,var(--gold),var(--goldD)); color:var(--ink); font-weight:800; font-size:12.5px; padding:8px 14px; border-radius:10px; cursor:pointer; flex-shrink:0; }
+.pvAction:disabled{ opacity:.4; cursor:not-allowed; }
+.pvBody{ flex:1; overflow:auto; padding:18px; display:flex; align-items:flex-start; justify-content:center; }
+.pvImg,.pvMedia{ max-width:100%; max-height:78vh; border-radius:12px; margin:auto; }
+.pvFrame{ width:100%; height:78vh; border:0; border-radius:12px; background:#fff; }
+.pvEditor{
+  width:100%; height:100%; min-height:60vh; background:rgba(0,0,0,.2); border:1px solid var(--card-brd); border-radius:12px;
+  color:var(--text); font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; padding:14px; resize:none;
+}
+.pvEditor:focus{ outline:2px solid var(--gold); }
+.pvMsg{ color:var(--muted); font-size:13.5px; text-align:center; margin:auto; }
+.pvMsg.err{ color:var(--ruby); }
+.pvSavedTag{ font-size:11px; color:var(--emerald); font-weight:700; margin-inline-end:8px; opacity:0; transition:opacity .2s; }
+.pvSavedTag.show{ opacity:1; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+<div id="mainView" class="wrap">
   <header>
-    <button id="langBtn">EN</button>
+    <div class="langSwitch" id="langSwitch">
+      <button class="langOpt" data-lang="bn">বাং</button>
+      <button class="langOpt" data-lang="en">EN</button>
+      <span class="langThumb" id="langThumb"></span>
+    </div>
     <span class="mark">🗜️</span>
     <h1 data-i18n="title">জিপ টুল</h1>
     <p data-i18n="subtitle">সরাসরি ব্রাউজারে পাসওয়ার্ড-সুরক্ষিত ZIP তৈরি ও আনজিপ করুন</p>
@@ -156,6 +275,17 @@ label.fld input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
       </div>
       <input type="file" id="inputZip" multiple>
       <input type="file" id="inputFolder" webkitdirectory multiple>
+
+      <details class="composer">
+        <summary><span>✍️</span><span data-i18n="composerTitle">নাম ও কোড দিয়ে নতুন ফাইল বানান</span><span class="chev">▶</span></summary>
+        <div class="composer-body">
+          <input type="text" id="composerName" data-i18n-ph="composerNamePh" placeholder="ফাইলের নাম (যেমন: script.php)">
+          <textarea id="composerContent" data-i18n-ph="composerContentPh" placeholder="এখানে কোড বা টেক্সট লিখুন/পেস্ট করুন..."></textarea>
+          <div class="composer-meta"><span id="composerSize">0 B</span><span data-i18n="composerUnlimited">যত খুশি যোগ করা যাবে</span></div>
+          <button class="btn small blue" id="btnAddComposed" type="button" data-i18n="composerAdd">➕ এই ফাইলটা যোগ করুন</button>
+        </div>
+      </details>
+
       <ul class="files" id="listZip"></ul>
       <p class="empty" id="emptyZip" data-i18n="emptyZip">এখনো কোনো ফাইল যোগ করা হয়নি</p>
 
@@ -184,16 +314,17 @@ label.fld input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
       <div class="drop" id="dropUnzip">
         <span class="ic">🗃️</span>
         <strong data-i18n="dropZipTitle">একটি .zip ফাইল বেছে নিন</strong>
-        <span data-i18n="dropZipSub">পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে</span>
+        <span data-i18n="dropZipSub">ফোল্ডার ও পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে</span>
       </div>
       <input type="file" id="inputUnzip" accept=".zip">
       <div class="status" id="statusUnzip"></div>
+      <div class="summarybar" id="sumBar" style="display:none;"></div>
 
       <div class="selrow" id="selRow" style="display:none;">
         <span id="selCount">0</span>
         <button id="btnSelAll" data-i18n="selAll">সব সিলেক্ট/বাতিল</button>
       </div>
-      <ul class="files" id="listUnzip"></ul>
+      <div class="treewrap" id="treeWrap" style="display:none;"></div>
       <p class="empty" id="emptyUnzip" data-i18n="emptyUnzip">এখনো কোনো জিপ ফাইল দেওয়া হয়নি</p>
 
       <label class="fld" id="unzipPassFld" style="display:none;">
@@ -205,9 +336,21 @@ label.fld input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
       </label>
 
       <button class="btn" id="btnExtract" style="display:none;"><span class="spin"></span><span id="btnExtractTxt" data-i18n="btnExtract">⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন</span></button>
+      <button class="btn blue" id="btnDlAuto" style="display:none;"><span class="spin"></span><span id="btnDlAutoTxt" data-i18n="btnDlAuto">⬇️⬇️ সবগুলো একে একে অটো-ডাউনলোড করুন</span></button>
+      <button class="btn blue" id="btnExtractZip" style="display:none;"><span class="spin"></span><span id="btnExtractZipTxt" data-i18n="btnExtractZip">🗂️ ফোল্ডার-কাঠামো সহ ZIP ডাউনলোড করুন</span></button>
       <div class="prog" id="progUnzip"><div class="bar"><i id="progUnzipBar"></i></div><div class="lbl" id="progUnzipLbl"></div></div>
     </section>
   </div>
+</div>
+
+<div id="previewPage">
+  <div class="pvHead">
+    <button class="pvBack" id="pvBack">←</button>
+    <span class="pvTitle" id="pvName"></span>
+    <span class="pvSavedTag" id="pvSavedTag" data-i18n="savedTag">সেভ হয়েছে ✓</span>
+    <button class="pvAction" id="pvSave" style="display:none;" data-i18n="saveBtn">💾 সেভ করুন</button>
+  </div>
+  <div class="pvBody" id="pvBody"></div>
 </div>
 
 <script>
@@ -219,54 +362,81 @@ const STR = {
     tabZip:"📤 জিপ তৈরি করুন", tabUnzip:"📂 আনজিপ করুন",
     dropFileTitle:"ফাইল বেছে নিন", dropFileSub:"একাধিক সিলেক্ট করা যাবে",
     dropFolderTitle:"ফোল্ডার বেছে নিন", dropFolderSub:"সাবফোল্ডার-সহ",
+    composerTitle:"নাম ও কোড দিয়ে নতুন ফাইল বানান", composerNamePh:"ফাইলের নাম (যেমন: script.php)",
+    composerContentPh:"এখানে কোড বা টেক্সট লিখুন/পেস্ট করুন...", composerUnlimited:"যত খুশি যোগ করা যাবে",
+    composerAdd:"➕ এই ফাইলটা যোগ করুন", composerNeedName:"⚠️ আগে একটা ফাইলের নাম দিন",
     emptyZip:"এখনো কোনো ফাইল যোগ করা হয়নি",
     zipNameLbl:"জিপ ফাইলের নাম", zipPassLbl:"পাসওয়ার্ড (ঐচ্ছিক — AES-256 এনক্রিপশন)",
     zipPassPh:"খালি রাখলে পাসওয়ার্ড ছাড়া তৈরি হবে", aesHint:"🔒 AES-256 দিয়ে এনক্রিপ্ট হবে",
     btnMakeZip:"✅ জিপ তৈরি করে ডাউনলোড করুন", btnMaking:"⏳ প্রসেসিং চলছে...",
     noteZip:"ℹ️ পাসওয়ার্ড দিলে ফাইলটি AES-256 দিয়ে এনক্রিপ্ট হবে — 7-Zip, WinRAR বা আধুনিক যেকোনো আনজিপ অ্যাপ দিয়ে খোলা যাবে। পাসওয়ার্ড মনে রাখবেন, এটি ফিরে পাওয়ার কোনো উপায় নেই।",
-    dropZipTitle:"একটি .zip ফাইল বেছে নিন", dropZipSub:"পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে",
+    dropZipTitle:"একটি .zip ফাইল বেছে নিন", dropZipSub:"ফোল্ডার ও পাসওয়ার্ড দেওয়া জিপও সাপোর্ট করে",
     emptyUnzip:"এখনো কোনো জিপ ফাইল দেওয়া হয়নি", selAll:"সব সিলেক্ট/বাতিল",
     unzipPassLbl:"🔐 এই জিপে পাসওয়ার্ড দেওয়া আছে", unzipPassPh:"পাসওয়ার্ড লিখুন",
     btnExtract:"⬇️ নির্বাচিত ফাইল এক্সট্র্যাক্ট করুন", btnExtracting:"⏳ এক্সট্র্যাক্ট হচ্ছে...",
+    btnDlAuto:"⬇️⬇️ সবগুলো একে একে অটো-ডাউনলোড করুন", btnDlAutoing:"⏳ ডাউনলোড হচ্ছে...",
+    autoDlDone:n=>`✅ ${n} টি ফাইল একে একে ডাউনলোড শুরু হয়েছে — ফোনের ডাউনলোড ফোল্ডারে দেখুন`,
+    btnExtractZip:"🗂️ ফোল্ডার-কাঠামো সহ ZIP ডাউনলোড করুন", btnZipping:"⏳ জিপ বানানো হচ্ছে...",
     okZip:"✅ জিপ ফাইল তৈরি হয়ে ডাউনলোড শুরু হয়েছে", okZipEnc:"✅ এনক্রিপ্টেড জিপ তৈরি হয়ে ডাউনলোড শুরু হয়েছে",
     errGeneric:"❌ সমস্যা হয়েছে: ", scanning:"⏳ জিপ ফাইল পড়া হচ্ছে...",
     noFiles:"জিপের ভেতর কোনো ফাইল পাওয়া যায়নি", badZip:"❌ এটি সঠিক/পড়ার-যোগ্য জিপ ফাইল নয়: ",
     foundN:n=>`✅ মোট ${n} টি ফাইল পাওয়া গেছে`, selectedN:(a,b)=>`${a} / ${b} টি সিলেক্ট করা হয়েছে`,
     wrongPass:"❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।", extractedN:n=>`✅ ${n} টি ফাইল এক্সট্র্যাক্ট হয়েছে`,
-    removeTt:"সরান", dlTxt:"ডাউনলোড", pickAtLeastOne:"⚠️ অন্তত একটা ফাইল সিলেক্ট করুন" },
+    rezippedOk:"✅ ফোল্ডার-কাঠামো সহ নতুন ZIP ডাউনলোড শুরু হয়েছে",
+    removeTt:"সরান", dlTxt:"ডাউনলোড", pickAtLeastOne:"⚠️ অন্তত একটা ফাইল সিলেক্ট করুন",
+    filesWord:n=>`${n} টি ফাইল`, foldersWord:n=>`${n} টি ফোল্ডার`, totalSize:"মোট সাইজ",
+    previewTt:"প্রিভিউ", previewLoading:"⏳ লোড হচ্ছে...", previewTooBig:"ফাইলটি অনেক বড়, প্রিভিউ দেখানো যাচ্ছে না — ডাউনলোড করুন।",
+    previewUnsupported:"এই ফাইল টাইপের প্রিভিউ সাপোর্ট করে না — ডাউনলোড করে দেখুন।",
+    saveBtn:"💾 সেভ করুন", savedTag:"সেভ হয়েছে ✓" },
   en:{ title:"ZIP Tool", subtitle:"Create password-protected ZIPs and extract them, right in your browser",
     tabZip:"📤 Create ZIP", tabUnzip:"📂 Extract ZIP",
     dropFileTitle:"Choose files", dropFileSub:"Multiple files allowed",
     dropFolderTitle:"Choose a folder", dropFolderSub:"Keeps subfolders",
+    composerTitle:"Create a new file from a name + code", composerNamePh:"File name (e.g. script.php)",
+    composerContentPh:"Type or paste code/text here...", composerUnlimited:"Add as many as you like",
+    composerAdd:"➕ Add this file", composerNeedName:"⚠️ Enter a file name first",
     emptyZip:"No files added yet",
     zipNameLbl:"ZIP file name", zipPassLbl:"Password (optional — AES-256 encryption)",
     zipPassPh:"Leave blank for no password", aesHint:"🔒 Will be encrypted with AES-256",
     btnMakeZip:"✅ Create ZIP & Download", btnMaking:"⏳ Processing...",
     noteZip:"ℹ️ If you set a password, the file is encrypted with AES-256 — openable with 7-Zip, WinRAR or any modern unzip app. Remember your password, there's no way to recover it.",
-    dropZipTitle:"Choose a .zip file", dropZipSub:"Password-protected ZIPs supported",
+    dropZipTitle:"Choose a .zip file", dropZipSub:"Folders and password-protected ZIPs supported",
     emptyUnzip:"No ZIP file given yet", selAll:"Select / deselect all",
     unzipPassLbl:"🔐 This ZIP is password-protected", unzipPassPh:"Enter password",
     btnExtract:"⬇️ Extract selected files", btnExtracting:"⏳ Extracting...",
+    btnDlAuto:"⬇️⬇️ Auto-download all, one by one", btnDlAutoing:"⏳ Downloading...",
+    autoDlDone:n=>`✅ Started downloading ${n} file(s) one by one — check your downloads folder`,
+    btnExtractZip:"🗂️ Download as ZIP (keeps folders)", btnZipping:"⏳ Building ZIP...",
     okZip:"✅ ZIP created, download started", okZipEnc:"✅ Encrypted ZIP created, download started",
     errGeneric:"❌ Something went wrong: ", scanning:"⏳ Reading ZIP file...",
     noFiles:"No files found inside the ZIP", badZip:"❌ Not a valid/readable ZIP file: ",
     foundN:n=>`✅ Found ${n} file(s)`, selectedN:(a,b)=>`${a} / ${b} selected`,
     wrongPass:"❌ Wrong password! Try again.", extractedN:n=>`✅ Extracted ${n} file(s)`,
-    removeTt:"Remove", dlTxt:"Download", pickAtLeastOne:"⚠️ Select at least one file" }
+    rezippedOk:"✅ New ZIP with folder structure — download started",
+    removeTt:"Remove", dlTxt:"Download", pickAtLeastOne:"⚠️ Select at least one file",
+    filesWord:n=>`${n} files`, foldersWord:n=>`${n} folders`, totalSize:"Total size",
+    previewTt:"Preview", previewLoading:"⏳ Loading...", previewTooBig:"File is too large to preview — download it instead.",
+    previewUnsupported:"Preview isn't supported for this file type — download it instead.",
+    saveBtn:"💾 Save", savedTag:"Saved ✓" }
 };
 let lang='bn';
 try{ lang = localStorage.getItem('ziptool-lang') || 'bn'; }catch(e){}
 function t(k){ return STR[lang][k]; }
+const langThumb=document.getElementById('langThumb');
 function applyStatic(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.dataset.i18n; if(typeof STR[lang][k]==='string') el.textContent=STR[lang][k]; });
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ const k=el.dataset.i18nPh; el.placeholder=STR[lang][k]; });
   document.documentElement.lang = lang;
-  document.getElementById('langBtn').textContent = lang==='bn'?'EN':'বাং';
+  document.querySelectorAll('.langOpt').forEach(b=>b.classList.toggle('active', b.dataset.lang===lang));
+  langThumb.classList.toggle('right', lang==='en');
 }
-document.getElementById('langBtn').addEventListener('click',()=>{
-  lang = lang==='bn'?'en':'bn';
-  try{ localStorage.setItem('ziptool-lang', lang); }catch(e){}
-  applyStatic(); renderZipList(); renderUnzipList();
+document.querySelectorAll('.langOpt').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    if(lang===btn.dataset.lang) return;
+    lang = btn.dataset.lang;
+    try{ localStorage.setItem('ziptool-lang', lang); }catch(e){}
+    applyStatic(); renderZipList(); if(currentEntries.length) renderTree();
+  });
 });
 applyStatic();
 
@@ -303,6 +473,24 @@ function fileIcon(name){
   if(['doc','docx','txt','md'].includes(ext)) return '📄';
   return '📦';
 }
+function mimeForExt(name){
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  const map={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',
+    mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mkv:'video/x-matroska',
+    mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',
+    pdf:'application/pdf'};
+  return map[ext] || 'text/plain';
+}
+function previewKind(name){
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  if(['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext)) return 'image';
+  if(['mp4','webm','mov','mkv','avi'].includes(ext)) return 'video';
+  if(['mp3','wav','ogg','m4a','flac','aac'].includes(ext)) return 'audio';
+  if(ext==='pdf') return 'pdf';
+  const textExts=['txt','md','json','js','ts','jsx','tsx','css','html','htm','xml','yml','yaml','php','py','java','c','cpp','h','hpp','cs','rb','go','rs','sh','bat','ini','conf','log','csv','sql','vue','svelte','graphql'];
+  if(textExts.includes(ext)) return 'text';
+  return 'other';
+}
 function setLoading(btn,txtEl,loading,key){
   btn.classList.toggle('loading',loading);
   btn.disabled=loading;
@@ -319,6 +507,115 @@ togglePass(document.getElementById('zipPass'), document.getElementById('toggleZi
 togglePass(document.getElementById('unzipPass'), document.getElementById('toggleUnzipPass'));
 document.getElementById('zipPass').addEventListener('input',e=>{
   document.getElementById('zipPassHint').style.display = e.target.value? 'flex':'none';
+});
+
+// ---------- confetti ----------
+function confetti(originEl){
+  const colors=['--gold','--emerald','--sapphire','--goldD'];
+  const rect=originEl.getBoundingClientRect();
+  for(let i=0;i<14;i++){
+    const p=document.createElement('span');
+    p.className='confetti-piece';
+    const angle=Math.random()*Math.PI*2, dist=60+Math.random()*70;
+    p.style.setProperty('--dx',(Math.cos(angle)*dist)+'px');
+    p.style.setProperty('--dy',(Math.sin(angle)*dist)+'px');
+    p.style.background=`var(${colors[i%colors.length]})`;
+    p.style.left=(rect.left+rect.width/2)+'px';
+    p.style.top=(rect.top+rect.height/2)+'px';
+    document.body.appendChild(p);
+    p.addEventListener('animationend',()=>p.remove());
+  }
+}
+
+// ---------- full-page preview (hash routed) ----------
+const previewPage=document.getElementById('previewPage'), mainView=document.getElementById('mainView');
+const pvName=document.getElementById('pvName'), pvBody=document.getElementById('pvBody');
+const pvBack=document.getElementById('pvBack'), pvSave=document.getElementById('pvSave'), pvSavedTag=document.getElementById('pvSavedTag');
+let pvObjectUrl=null, activeRow=null;
+
+function showPreviewPage(){ mainView.style.display='none'; previewPage.style.display='flex'; }
+function hidePreviewPage(){
+  mainView.style.display=''; previewPage.style.display='none';
+  if(pvObjectUrl){ URL.revokeObjectURL(pvObjectUrl); pvObjectUrl=null; }
+  pvBody.innerHTML=''; pvSave.style.display='none'; activeRow=null;
+}
+window.addEventListener('hashchange', ()=>{ if(location.hash==='#preview') showPreviewPage(); else hidePreviewPage(); });
+pvBack.addEventListener('click',()=>{ if(location.hash==='#preview') location.hash=''; else hidePreviewPage(); });
+
+async function ensureBlob(row){
+  if(row.blob) return row.blob;
+  const pass = document.getElementById('unzipPass').value;
+  const blob = await row.entry.getData(new zip.BlobWriter('application/octet-stream'), row.entry.encrypted? {password:pass}:{});
+  row.blob=blob; row.url=URL.createObjectURL(blob); row.done=true;
+  return blob;
+}
+function pvEditorKeydown(e){
+  if(e.key==='Tab'){ e.preventDefault(); const el=e.target, s=el.selectionStart, en=el.selectionEnd;
+    el.value = el.value.slice(0,s)+'  '+el.value.slice(en); el.selectionStart=el.selectionEnd=s+2; }
+}
+async function openPreview(row){
+  activeRow = row;
+  pvName.textContent = row.entry.filename.split('/').pop();
+  pvSave.style.display='none'; pvSavedTag.classList.remove('show');
+  pvBody.innerHTML = `<div class="pvMsg">${t('previewLoading')}</div>`;
+  if(location.hash!=='#preview') location.hash='preview'; else showPreviewPage();
+  try{
+    const blob = await ensureBlob(row);
+    renderTree();
+    const kind = previewKind(row.entry.filename);
+    pvBody.innerHTML='';
+    if(kind==='image'||kind==='video'||kind==='audio'||kind==='pdf'){
+      const buf = await blob.arrayBuffer();
+      const b2 = new Blob([buf], {type:mimeForExt(row.entry.filename)});
+      pvObjectUrl = URL.createObjectURL(b2);
+      if(kind==='image'){ const el=document.createElement('img'); el.src=pvObjectUrl; el.className='pvImg'; pvBody.appendChild(el); }
+      else if(kind==='video'){ const el=document.createElement('video'); el.src=pvObjectUrl; el.controls=true; el.className='pvMedia'; pvBody.appendChild(el); }
+      else if(kind==='audio'){ const el=document.createElement('audio'); el.src=pvObjectUrl; el.controls=true; el.style.width='100%'; pvBody.appendChild(el); }
+      else { const el=document.createElement('iframe'); el.src=pvObjectUrl; el.className='pvFrame'; pvBody.appendChild(el); }
+    } else if(kind==='text'){
+      if(blob.size > 2*1024*1024){
+        pvBody.innerHTML = `<p class="pvMsg">${t('previewTooBig')}</p>`;
+      } else {
+        const txt = await blob.text();
+        const ta=document.createElement('textarea'); ta.className='pvEditor'; ta.value=txt; ta.spellcheck=false;
+        ta.addEventListener('keydown', pvEditorKeydown);
+        pvBody.appendChild(ta);
+        pvSave.style.display='inline-flex';
+      }
+    } else {
+      pvBody.innerHTML = `<p class="pvMsg">${t('previewUnsupported')}</p>`;
+    }
+  }catch(e){
+    const wrongPass = row.entry.encrypted;
+    pvBody.innerHTML = `<p class="pvMsg err">${wrongPass? t('wrongPass') : t('errGeneric')+e.message}</p>`;
+  }
+}
+pvSave.addEventListener('click',()=>{
+  const ta = pvBody.querySelector('.pvEditor');
+  if(!ta || !activeRow) return;
+  const newBlob = new Blob([ta.value], {type:'text/plain'});
+  if(activeRow.url) URL.revokeObjectURL(activeRow.url);
+  activeRow.blob = newBlob; activeRow.url = URL.createObjectURL(newBlob); activeRow.done = true;
+  pvSavedTag.classList.add('show');
+  setTimeout(()=>pvSavedTag.classList.remove('show'), 1800);
+  renderTree();
+  confetti(pvSave);
+});
+
+// ---------- FILE COMPOSER ----------
+const composerName=document.getElementById('composerName'), composerContent=document.getElementById('composerContent');
+const composerSize=document.getElementById('composerSize'), btnAddComposed=document.getElementById('btnAddComposed');
+composerContent.addEventListener('input',()=>{
+  composerSize.textContent = fmtSize(new Blob([composerContent.value]).size);
+});
+btnAddComposed.addEventListener('click',()=>{
+  const name=composerName.value.trim();
+  if(!name){ composerSize.textContent=t('composerNeedName'); return; }
+  const blob=new Blob([composerContent.value], {type:'text/plain'});
+  const file=new File([blob], name, {type:'text/plain'});
+  zipFiles.push(file);
+  composerName.value=''; composerContent.value=''; composerSize.textContent='0 B';
+  renderZipList();
 });
 
 // ---------- ZIP CREATE ----------
@@ -358,6 +655,26 @@ function renderZipList(){
   });
 }
 
+async function buildZipBlob(entries, password, progCb){
+  const opts = password? { password, encryptionStrength:3 } : {};
+  const blobWriter = new zip.BlobWriter('application/zip');
+  const writer = new zip.ZipWriter(blobWriter, opts);
+  const total = entries.length;
+  for(let i=0;i<total;i++){
+    const it = entries[i];
+    await writer.add(it.path, new zip.BlobReader(it.blob), {
+      onprogress: (done,all)=>{ if(progCb) progCb(i,total,done,all); }
+    });
+  }
+  await writer.close();
+  return blobWriter.getData();
+}
+function triggerDownload(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
 btnMakeZip.addEventListener('click', async ()=>{
   if(!zipFiles.length) return;
   statusZip.textContent=''; statusZip.className='status';
@@ -365,30 +682,19 @@ btnMakeZip.addEventListener('click', async ()=>{
   progZip.classList.add('show'); progZipBar.style.width='0%'; progZipLbl.textContent='0%';
   try{
     const pass = document.getElementById('zipPass').value;
-    const opts = pass? { password:pass, encryptionStrength:3 } : {};
-    const blobWriter = new zip.BlobWriter('application/zip');
-    const writer = new zip.ZipWriter(blobWriter, opts);
-    const total = zipFiles.length;
-    for(let i=0;i<total;i++){
-      const f=zipFiles[i];
-      await writer.add(entryPath(f), new zip.BlobReader(f), {
-        onprogress: (done,all)=>{
-          const overall = ((i + (all? done/all:0)) / total) * 100;
-          progZipBar.style.width = overall.toFixed(0)+'%';
-          progZipLbl.textContent = `${i+1}/${total} — ${overall.toFixed(0)}%`;
-        }
-      });
-    }
-    await writer.close();
-    const blob = await blobWriter.getData();
+    const entries = zipFiles.map(f=>({path:entryPath(f), blob:f}));
+    const blob = await buildZipBlob(entries, pass||null, (i,total,done,all)=>{
+      const overall = ((i + (all? done/all:0)) / total) * 100;
+      progZipBar.style.width = overall.toFixed(0)+'%';
+      progZipLbl.textContent = `${i+1}/${total} — ${overall.toFixed(0)}%`;
+    });
     let name=(document.getElementById('zipName').value||'Archive').trim();
     if(!name.toLowerCase().endsWith('.zip')) name+='.zip';
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a'); a.href=url; a.download=name; a.click();
-    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    triggerDownload(blob,name);
     progZipBar.style.width='100%'; progZipLbl.textContent='100%';
     statusZip.textContent = pass? t('okZipEnc') : t('okZip');
     statusZip.className='status ok';
+    confetti(btnMakeZip);
   }catch(e){
     statusZip.textContent=t('errGeneric')+e.message; statusZip.className='status err';
   }
@@ -398,11 +704,13 @@ btnMakeZip.addEventListener('click', async ()=>{
 
 // ---------- UNZIP ----------
 const dropUnzip=document.getElementById('dropUnzip'), inputUnzip=document.getElementById('inputUnzip');
-const listUnzip=document.getElementById('listUnzip'), emptyUnzip=document.getElementById('emptyUnzip');
-const statusUnzip=document.getElementById('statusUnzip');
+const treeWrap=document.getElementById('treeWrap'), emptyUnzip=document.getElementById('emptyUnzip');
+const statusUnzip=document.getElementById('statusUnzip'), sumBar=document.getElementById('sumBar');
 const selRow=document.getElementById('selRow'), selCount=document.getElementById('selCount'), btnSelAll=document.getElementById('btnSelAll');
 const unzipPassFld=document.getElementById('unzipPassFld');
 const btnExtract=document.getElementById('btnExtract'), btnExtractTxt=document.getElementById('btnExtractTxt');
+const btnDlAuto=document.getElementById('btnDlAuto'), btnDlAutoTxt=document.getElementById('btnDlAutoTxt');
+const btnExtractZip=document.getElementById('btnExtractZip'), btnExtractZipTxt=document.getElementById('btnExtractZipTxt');
 const progUnzip=document.getElementById('progUnzip'), progUnzipBar=document.getElementById('progUnzipBar'), progUnzipLbl=document.getElementById('progUnzipLbl');
 let currentEntries = [];
 
@@ -414,15 +722,22 @@ inputUnzip.addEventListener('change',()=>{ if(inputUnzip.files[0]) handleZipFile
 
 async function handleZipFile(file){
   statusUnzip.textContent=t('scanning'); statusUnzip.className='status';
-  listUnzip.innerHTML=''; selRow.style.display='none'; unzipPassFld.style.display='none'; btnExtract.style.display='none';
+  treeWrap.style.display='none'; treeWrap.innerHTML=''; selRow.style.display='none';
+  unzipPassFld.style.display='none'; btnExtract.style.display='none'; btnExtractZip.style.display='none'; sumBar.style.display='none';
   try{
     const reader = new zip.ZipReader(new zip.BlobReader(file));
-    currentEntries = (await reader.getEntries()).filter(e=>!e.directory).map(e=>({entry:e, selected:true, done:false}));
+    currentEntries = (await reader.getEntries()).filter(e=>!e.directory).map(e=>({entry:e, selected:true, done:false, url:null, blob:null}));
     if(!currentEntries.length) throw new Error(t('noFiles'));
     unzipPassFld.style.display = currentEntries.some(x=>x.entry.encrypted)? 'block':'none';
-    renderUnzipList();
+    const folderSet = new Set();
+    currentEntries.forEach(r=>{ const parts=r.entry.filename.split('/'); if(parts.length>1) folderSet.add(parts.slice(0,-1).join('/')); });
+    const totalSize = currentEntries.reduce((s,r)=>s+(r.entry.uncompressedSize||0),0);
+    sumBar.style.display='flex';
+    sumBar.innerHTML = `<span>📄 ${t('filesWord')(currentEntries.length)}</span>` + (folderSet.size? `<span>📁 ${t('foldersWord')(folderSet.size)}</span>`:'') + `<span>💾 ${t('totalSize')}: ${fmtSize(totalSize)}</span>`;
+    renderTree();
+    treeWrap.style.display='block';
     selRow.style.display='flex';
-    btnExtract.style.display='flex';
+    btnExtract.style.display='flex'; btnDlAuto.style.display='flex'; btnExtractZip.style.display='flex';
     statusUnzip.textContent=t('foundN')(currentEntries.length); statusUnzip.className='status ok';
     updateSelCount();
   }catch(e){
@@ -437,26 +752,78 @@ function updateSelCount(){
 btnSelAll.addEventListener('click',()=>{
   const allSel = currentEntries.every(x=>x.selected);
   currentEntries.forEach(x=>x.selected=!allSel);
-  renderUnzipList();
+  renderTree();
 });
-function renderUnzipList(){
-  listUnzip.innerHTML='';
-  emptyUnzip.style.display = currentEntries.length? 'none':'block';
-  currentEntries.forEach((row,i)=>{
-    const li=document.createElement('li');
-    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=row.selected;
-    cb.addEventListener('change',()=>{row.selected=cb.checked; updateSelCount();});
-    li.appendChild(cb);
-    const ico=document.createElement('span'); ico.className='ico'; ico.textContent=fileIcon(row.entry.filename); li.appendChild(ico);
-    const nm=document.createElement('span'); nm.className='nm'; nm.textContent=row.entry.filename; li.appendChild(nm);
-    const sz=document.createElement('span'); sz.className='sz'; sz.textContent=fmtSize(row.entry.uncompressedSize||0); li.appendChild(sz);
-    if(row.done && row.url){
-      const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.entry.filename.split('/').pop(); a.textContent=t('dlTxt');
-      li.appendChild(a);
+
+function buildTree(){
+  const root = {folders:{}, files:[]};
+  currentEntries.forEach((row,idx)=>{
+    const parts = row.entry.filename.split('/').filter(Boolean);
+    const name = parts.pop();
+    let node = root;
+    for(const p of parts){
+      node.folders[p] = node.folders[p] || {folders:{}, files:[]};
+      node = node.folders[p];
     }
-    listUnzip.appendChild(li);
+    node.files.push(idx);
   });
+  return root;
+}
+function fileRow(idx){
+  const row = currentEntries[idx];
+  const li=document.createElement('li');
+  const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=row.selected;
+  cb.addEventListener('change',()=>{row.selected=cb.checked; updateSelCount();});
+  li.appendChild(cb);
+  const nm=document.createElement('span'); nm.className='nm'; nm.title=t('previewTt');
+  nm.textContent=(fileIcon(row.entry.filename)+' '+row.entry.filename.split('/').pop());
+  nm.addEventListener('click',()=>openPreview(row));
+  li.appendChild(nm);
+  const sz=document.createElement('span'); sz.className='sz'; sz.textContent=fmtSize((row.blob? row.blob.size : row.entry.uncompressedSize)||0); li.appendChild(sz);
+  const pv=document.createElement('button'); pv.className='ico-btn'; pv.type='button'; pv.textContent='👁️'; pv.title=t('previewTt');
+  pv.addEventListener('click',()=>openPreview(row));
+  li.appendChild(pv);
+  if(row.done && row.url){
+    const a=document.createElement('a'); a.className='dl'; a.href=row.url; a.download=row.entry.filename.split('/').pop(); a.textContent=t('dlTxt');
+    li.appendChild(a);
+  }
+  return li;
+}
+function renderFolderNode(node, container){
+  Object.keys(node.folders).sort().forEach(fname=>{
+    const det=document.createElement('details'); det.className='folder'; det.open=true;
+    const sum=document.createElement('summary'); sum.innerHTML = `<span class="chev">▶</span><span>📁 ${fname}</span>`;
+    det.appendChild(sum);
+    const kids=document.createElement('div'); kids.className='kids';
+    renderFolderNode(node.folders[fname], kids);
+    det.appendChild(kids);
+    container.appendChild(det);
+  });
+  if(node.files.length){
+    const ul=document.createElement('ul'); ul.className='leaf-ul';
+    node.files.forEach(idx=>ul.appendChild(fileRow(idx)));
+    container.appendChild(ul);
+  }
+}
+function renderTree(){
+  treeWrap.innerHTML='';
+  emptyUnzip.style.display = currentEntries.length? 'none':'block';
+  const tree = buildTree();
+  renderFolderNode(tree, treeWrap);
   if(currentEntries.length) updateSelCount();
+}
+
+async function getSelectedBlobs(toDo, pass, progCb){
+  const results=[];
+  for(let i=0;i<toDo.length;i++){
+    const row=toDo[i];
+    if(row.blob){ results.push({row,blob:row.blob}); continue; }
+    const blob = await row.entry.getData(new zip.BlobWriter('application/octet-stream'),
+      Object.assign(row.entry.encrypted? {password:pass}:{}, { onprogress:(done,all)=>{ if(progCb) progCb(i,toDo.length,done,all); } }));
+    row.blob = blob;
+    results.push({row,blob});
+  }
+  return results;
 }
 
 btnExtract.addEventListener('click', async ()=>{
@@ -466,27 +833,78 @@ btnExtract.addEventListener('click', async ()=>{
   setLoading(btnExtract,btnExtractTxt,true,'btnExtracting');
   progUnzip.classList.add('show'); progUnzipBar.style.width='0%'; progUnzipLbl.textContent='0%';
   let okCount=0, wrongPass=false;
-  for(let i=0;i<toDo.length;i++){
-    const row=toDo[i];
-    try{
-      const blob = await row.entry.getData(new zip.BlobWriter('application/octet-stream'),
-        Object.assign(row.entry.encrypted? {password:pass}:{}, { onprogress:(done,all)=>{
-          const overall = ((i + (all? done/all:0)) / toDo.length) * 100;
-          progUnzipBar.style.width=overall.toFixed(0)+'%';
-          progUnzipLbl.textContent=`${i+1}/${toDo.length} — ${overall.toFixed(0)}%`;
-        }}));
-      row.url = URL.createObjectURL(blob); row.done=true; okCount++;
-    }catch(e){
-      if(row.entry.encrypted){ wrongPass=true; break; }
-    }
-  }
-  renderUnzipList();
+  try{
+    const results = await getSelectedBlobs(toDo, pass, (i,total,done,all)=>{
+      const overall = ((i + (all? done/all:0)) / total) * 100;
+      progUnzipBar.style.width=overall.toFixed(0)+'%';
+      progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
+    });
+    results.forEach(({row,blob})=>{ if(!row.url) row.url=URL.createObjectURL(blob); row.done=true; okCount++; });
+  }catch(e){ wrongPass = toDo.some(r=>r.entry.encrypted); }
+  renderTree();
   setLoading(btnExtract,btnExtractTxt,false,'btnExtract');
-  if(wrongPass){
-    statusUnzip.textContent=t('wrongPass'); statusUnzip.className='status err';
-  } else {
-    statusUnzip.textContent=t('extractedN')(okCount); statusUnzip.className='status ok';
+  if(wrongPass && okCount===0){ statusUnzip.textContent=t('wrongPass'); statusUnzip.className='status err'; }
+  else { statusUnzip.textContent=t('extractedN')(okCount); statusUnzip.className='status ok'; confetti(btnExtract); }
+  setTimeout(()=>progUnzip.classList.remove('show'), 1500);
+});
+
+btnDlAuto.addEventListener('click', async ()=>{
+  const toDo = currentEntries.filter(x=>x.selected);
+  if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
+  const pass = document.getElementById('unzipPass').value;
+  setLoading(btnDlAuto,btnDlAutoTxt,true,'btnDlAutoing');
+  progUnzip.classList.add('show'); progUnzipBar.style.width='0%'; progUnzipLbl.textContent='0%';
+  let okCount=0, wrongPass=false;
+  try{
+    const results = await getSelectedBlobs(toDo, pass, (i,total,done,all)=>{
+      const overall = ((i + (all? done/all:0)) / total) * 100;
+      progUnzipBar.style.width=overall.toFixed(0)+'%';
+      progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
+    });
+    for(const {row,blob} of results){
+      if(!row.url) row.url=URL.createObjectURL(blob);
+      row.done=true;
+      const a=document.createElement('a'); a.href=row.url; a.download=row.entry.filename.split('/').pop();
+      document.body.appendChild(a); a.click(); a.remove();
+      okCount++;
+      await new Promise(r=>setTimeout(r,350));
+    }
+  }catch(e){ wrongPass = toDo.some(r=>r.entry.encrypted); }
+  renderTree();
+  setLoading(btnDlAuto,btnDlAutoTxt,false,'btnDlAuto');
+  if(wrongPass && okCount===0){ statusUnzip.textContent=t('wrongPass'); statusUnzip.className='status err'; }
+  else { statusUnzip.textContent=t('autoDlDone')(okCount); statusUnzip.className='status ok'; confetti(btnDlAuto); }
+  setTimeout(()=>progUnzip.classList.remove('show'), 1500);
+});
+
+btnExtractZip.addEventListener('click', async ()=>{
+  const toDo = currentEntries.filter(x=>x.selected);
+  if(!toDo.length){ statusUnzip.textContent=t('pickAtLeastOne'); statusUnzip.className='status err'; return; }
+  const pass = document.getElementById('unzipPass').value;
+  setLoading(btnExtractZip,btnExtractZipTxt,true,'btnZipping');
+  progUnzip.classList.add('show'); progUnzipBar.style.width='0%'; progUnzipLbl.textContent='0%';
+  try{
+    const results = await getSelectedBlobs(toDo, pass, (i,total,done,all)=>{
+      const overall = ((i + (all? done/all:0)) / total) * 50;
+      progUnzipBar.style.width=overall.toFixed(0)+'%';
+      progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
+    });
+    const entries = results.map(({row,blob})=>({path:row.entry.filename, blob}));
+    const blob = await buildZipBlob(entries, null, (i,total,done,all)=>{
+      const overall = 50 + ((i + (all? done/all:0)) / total) * 50;
+      progUnzipBar.style.width=overall.toFixed(0)+'%';
+      progUnzipLbl.textContent=`${i+1}/${total} — ${overall.toFixed(0)}%`;
+    });
+    triggerDownload(blob, 'Extracted_'+Date.now()+'.zip');
+    progUnzipBar.style.width='100%'; progUnzipLbl.textContent='100%';
+    statusUnzip.textContent=t('rezippedOk'); statusUnzip.className='status ok';
+    confetti(btnExtractZip);
+  }catch(e){
+    const wrongPass = toDo.some(r=>r.entry.encrypted);
+    statusUnzip.textContent = wrongPass? t('wrongPass') : t('errGeneric')+e.message;
+    statusUnzip.className='status err';
   }
+  setLoading(btnExtractZip,btnExtractZipTxt,false,'btnExtractZip');
   setTimeout(()=>progUnzip.classList.remove('show'), 1500);
 });
 </script>
